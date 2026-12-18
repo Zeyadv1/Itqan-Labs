@@ -18,6 +18,21 @@ I use it for SOC monitoring, incident response, DFIR, red team / purple team exe
 | Attacker | Kali Linux |
 | Malware analysis | FLARE-VM, REMnux |
 
+## Host requirements
+
+| | Recommended | Minimum |
+|---|---|---|
+| RAM | 32 GB | 16 GB |
+| Storage | 1 TB SSD | 500 GB SSD |
+| CPU | 8 cores | 4 cores |
+| Software | VMware Workstation Pro 17.5+, 7-Zip | |
+
+Machines are never all running at once. Each exercise starts only the machines it needs (see [Running on 16 GB](#running-on-16-gb)).
+
+## How to use this repo
+
+Follow the build pages in order. Each page lists what the machine is for, the exact settings, the steps with screenshots, how to verify the result and the problems I hit along the way. IP addresses and hostnames match the tables below, so the pages can be followed as they are.
+
 ## Networks
 
 | Network | VMware | Subnet | Gateway | Purpose |
@@ -60,3 +75,18 @@ The host has no adapter on any lab network. I manage everything from MGMT-01 thr
 6. Wazuh, DFIR-IRIS, analyst workstation
 7. DMZ and internal services
 8. Attacker and malware lab
+
+## Running on 16 GB
+
+The same design works on 16 GB with a few changes. The networks, hostnames and addresses stay identical.
+
+| Machine | 32 GB host | 16 GB host |
+|---|---|---|
+| FW-01 | 2 GB, Suricata on | 1 GB after install, Suricata off |
+| MGMT-01 | 2 GB | 1.5 GB |
+| DC-01 | Windows Server with desktop | Windows Server Core, 2 GB |
+| Employee workstations | both running | one running at a time |
+| WAZUH-01 | 6 GB | 4 GB, reduced indexer heap |
+| SOC-01 | 3 GB | 2 GB, Velociraptor later |
+
+On 16 GB, generating an attack and investigating it are done as two separate phases: run the target and Wazuh during the attack, then shut the target down and start the analysis machines.

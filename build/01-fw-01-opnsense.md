@@ -1,48 +1,67 @@
 # 01 - FW-01 (OPNsense)
 
-FW-01 is the lab firewall. It connects the WAN to the five internal networks and acts as the gateway (`.1`) on each of them. All traffic between networks goes through it, which is what lets Wazuh see firewall logs later and lets me control exactly what each network can reach.
+FW-01 is the firewall and router of the lab. It has one interface on every network and is the gateway (`.1`) for each of them, so all traffic between networks passes through it. That is what makes it possible to control what each network can reach and to send firewall logs to Wazuh later.
 
 | Setting | Value |
 |---|---|
 | OS | OPNsense 26.7 (amd64) |
 | vCPU / RAM / Disk | 2 / 2 GB / 20 GB |
 | Interfaces | 6 (WAN + 5 internal) |
-| Web GUI | https://10.77.10.1 (Management network only) |
+| Web GUI | https://10.77.10.1 (reachable from the Management network only) |
 
-## 1. Download and verify the image
+**Before you start:** complete [00 - VMware Virtual Networks](00-vmware-networks.md) and install [7-Zip](https://www.7-zip.org/) on the host.
 
-From https://opnsense.org/download/ I selected **amd64**, image type **dvd** (ISO installer) and a nearby mirror, then downloaded `OPNsense-26.7-dvd-amd64.iso.bz2` and `OPNsense-26.7-checksums-amd64.sha256` from the same mirror.
+---
 
-![Download page](images/01-fw-01/01-download-page.png)
+## 1. Download and verify the ISO
 
-Checked the hash before using the image:
+1. Go to https://opnsense.org/download/ and select:
+   - System architecture: **amd64**
+   - Image type: **dvd**
+   - Mirror: any nearby mirror
+2. From the same mirror, download:
+   - `OPNsense-26.7-dvd-amd64.iso.bz2` (the image)
+   - `OPNsense-26.7-checksums-amd64.sha256` (the checksums)
+3. In PowerShell, inside the download folder, calculate the hash:
 
-```powershell
-certutil -hashfile OPNsense-26.7-dvd-amd64.iso.bz2 SHA256
-```
+   ```powershell
+   certutil -hashfile OPNsense-26.7-dvd-amd64.iso.bz2 SHA256
+   ```
 
-The result `95cafedda6d5b22ce832e249dc2309110fbee19f813ad78cf28bb3d387186bfb` matched the `dvd-amd64.iso.bz2` entry in the checksum file.
+4. Open the `.sha256` file in Notepad and compare the result with the `dvd-amd64.iso.bz2` line. They must match exactly. If they don't, download the image again.
+5. Extract the `.iso` with 7-Zip (VMware cannot boot a `.bz2` file) and keep it in a dedicated ISO folder.
 
 ![SHA256 check](images/01-fw-01/02-sha256-verify.png)
 
-VMware can't boot a `.bz2` file, so I extracted the ISO with 7-Zip and moved it to my ISO folder.
+<details>
+<summary>Screenshot: download page</summary>
+
+![Download page](images/01-fw-01/01-download-page.png)
+</details>
+
+---
 
 ## 2. Create the VM
 
-**File > New Virtual Machine**:
+**File > New Virtual Machine**, then:
 
-| Screen | Choice |
+| Wizard screen | Setting |
 |---|---|
 | Configuration | Custom (advanced) |
-| Hardware compatibility | Workstation 17.5 or later |
-| Install from | I will install the operating system later |
-| Guest OS | Other > FreeBSD 14 64-bit |
-| Name | FW-01, stored on the lab SSD |
-| Processors | 2 vCPU |
+| Hardware compatibility | default (Workstation 17.5 or later) |
+| Guest OS installation | I will install the operating system later |
+| Guest OS | Other > FreeBSD 14 64-bit (latest FreeBSD in the list) |
+| Name / Location | `FW-01`, on the drive that holds the lab |
+| Processors | 2 vCPU in total |
 | Memory | 2048 MB |
-| Network | NAT (adapter 1, becomes the WAN) |
-| I/O controller / disk type | defaults (LSI Logic, SCSI) |
-| Disk | new, 20 GB, single file |
+| Network type | NAT |
+| I/O controller / Disk type | defaults |
+| Disk | Create a new virtual disk, 20 GB, store as a single file |
+
+On the last screen click **Customize Hardware** instead of Finish.
+
+<details>
+<summary>Screenshots: wizard screens</summary>
 
 ![Custom configuration](images/01-fw-01/03-wizard-custom.png)
 ![Hardware compatibility](images/01-fw-01/04-hw-compatibility.png)
@@ -57,29 +76,51 @@ VMware can't boot a `.bz2` file, so I extracted the ISO with 7-Zip and moved it 
 ![New disk](images/01-fw-01/13-create-disk.png)
 ![Disk size](images/01-fw-01/14-disk-size.png)
 ![Summary](images/01-fw-01/15-ready-customize.png)
+</details>
 
-## 3. Hardware
+---
 
-Before finishing the wizard I opened **Customize Hardware**:
+## 3. Customize the hardware
 
-- attached the OPNsense ISO to the CD/DVD drive
-- added five more network adapters
-- removed the sound card, USB controller and printer (not needed on a firewall)
+1. **CD/DVD**: select **Use ISO image file** and choose the extracted OPNsense ISO.
+2. Click **Add > Network Adapter** five times.
+3. Set each adapter to **Custom** with the network below. The order matters, it decides which interface is which inside OPNsense.
 
-![ISO attached](images/01-fw-01/16-cd-iso.png)
-![Adding a network adapter](images/01-fw-01/17-add-network-adapter.png)
+   | Adapter | Network | Role |
+   |---|---|---|
+   | Network Adapter | NAT | WAN |
+   | Network Adapter 2 | VMnet2 | LAN (Management) |
+   | Network Adapter 3 | VMnet3 | Users |
+   | Network Adapter 4 | VMnet4 | Servers |
+   | Network Adapter 5 | VMnet5 | SOC |
+   | Network Adapter 6 | VMnet7 | DMZ |
 
-VMware creates new adapters as NAT by default, so each one had to be switched to its own VMnet:
+4. Remove **Sound Card**, **USB Controller** and **Printer**. A firewall doesn't need them.
+5. Click **Close**, then **Finish**. Do not power on the VM yet.
 
-![New adapters on NAT](images/01-fw-01/18-adapters-default-nat.png)
-![Adapter set to a custom VMnet](images/01-fw-01/19-adapter-custom-vmnet.png)
+> [!WARNING]
+> New adapters are created as **NAT** by default. If you skip step 3, every interface ends up on the WAN. Check the Summary column: only the first adapter should say NAT.
+
 ![Final adapter list](images/01-fw-01/20-adapters-final.png)
 
-I recorded the MAC address of every adapter (**Network Adapter > Advanced**) so I could match them to the interface names inside OPNsense.
+<details>
+<summary>Screenshots: adding and configuring adapters</summary>
+
+![ISO attached](images/01-fw-01/16-cd-iso.png)
+![Add network adapter](images/01-fw-01/17-add-network-adapter.png)
+![New adapters default to NAT](images/01-fw-01/18-adapters-default-nat.png)
+![Adapter set to Custom VMnet](images/01-fw-01/19-adapter-custom-vmnet.png)
+</details>
+
+### Record the MAC addresses
+
+Open **Edit virtual machine settings > Network Adapter > Advanced** for each adapter and write down its MAC address. OPNsense names interfaces `em0`, `em1`... and the MAC address is the only reliable way to know which VMware adapter each name belongs to.
 
 ![MAC address](images/01-fw-01/21-mac-address.png)
 
-| Adapter | VMnet | Role | MAC | OPNsense |
+Values from this build (yours will be different):
+
+| Adapter | Network | Role | MAC | OPNsense |
 |---|---|---|---|---|
 | 1 | NAT | WAN | 00:50:56:2F:A4:96 | em0 |
 | 2 | VMnet2 | LAN (Management) | 00:50:56:22:D8:53 | em1 |
@@ -88,85 +129,111 @@ I recorded the MAC address of every adapter (**Network Adapter > Advanced**) so 
 | 5 | VMnet5 | SOC | 00:50:56:3A:26:8E | em4 |
 | 6 | VMnet7 | DMZ | 00:50:56:28:8A:A8 | em5 |
 
-## 4. Installation
+The last column is filled in during step 5.
 
-The ISO boots into a live system. I skipped the interface assignment prompt during boot and logged in as `installer` / `opnsense`.
+---
 
-![Boot menu](images/01-fw-01/22-boot-menu.png)
-![Installer login](images/01-fw-01/23-live-login-installer.png)
+## 4. Install OPNsense
 
-Kept the default keymap and chose **Install (UFS)**. UFS needs less memory than ZFS, which makes more sense for a small VM.
-
-![Keymap](images/01-fw-01/24-keymap.png)
-![Install UFS](images/01-fw-01/25-install-ufs.png)
-
-The installer warned that it found 2048 MB of RAM and recommends 3000 MB. I chose **Proceed anyway** and the install finished without problems.
+1. Power on the VM. It boots a live system from the ISO. If it asks to assign interfaces during boot, don't press anything and let it continue.
+2. At the `login:` prompt, log in as `installer` with password `opnsense`.
+3. Keep the default keymap and select **Continue**.
+4. Select **Install (UFS)**. UFS needs less memory than ZFS, which is the better choice for a small VM.
+5. The installer warns that it found 2048 MB of RAM and recommends 3000 MB. Select **Proceed anyway**. The install works fine with 2 GB.
+6. Select the 20 GB disk and confirm that it can be erased.
+7. When the copy finishes, select **Root Password** and set a strong password. Store it in a password manager.
+8. Select **Complete Install**, then **Reboot now**.
+9. While it reboots, open the VM settings, select **CD/DVD** and uncheck **Connected** and **Connect at power on**, so it boots from disk from now on.
 
 ![RAM warning](images/01-fw-01/26-ram-warning.png)
 
-Selected the 20 GB disk and confirmed the wipe.
+<details>
+<summary>Screenshots: installer</summary>
 
+![Boot menu](images/01-fw-01/22-boot-menu.png)
+![Installer login](images/01-fw-01/23-live-login-installer.png)
+![Keymap](images/01-fw-01/24-keymap.png)
+![Install UFS](images/01-fw-01/25-install-ufs.png)
 ![Select disk](images/01-fw-01/27-select-disk.png)
-![Confirm](images/01-fw-01/28-confirm-erase.png)
-![Progress](images/01-fw-01/29-install-progress.png)
-
-Set the root password (kept in my password manager), then **Complete Install > Reboot**.
-
+![Confirm erase](images/01-fw-01/28-confirm-erase.png)
+![Install progress](images/01-fw-01/29-install-progress.png)
 ![Root password](images/01-fw-01/30-root-password.png)
 ![Complete install](images/01-fw-01/31-complete-install.png)
 ![Reboot](images/01-fw-01/32-reboot.png)
-
-During the reboot I disconnected the ISO from the VM settings so it boots from disk from now on.
-
 ![Disconnect ISO](images/01-fw-01/33-disconnect-iso.png)
+</details>
 
-On first boot OPNsense used its own defaults: LAN on `em0` with 192.168.1.1 and WAN on `em1`. That doesn't match my layout, so I reassigned everything from the console.
+After the first boot from disk, OPNsense uses its own defaults: LAN on `em0` (192.168.1.1) and WAN on `em1`. This doesn't match the lab and is fixed next.
 
 ![First boot](images/01-fw-01/34-first-boot.png)
 
-## 5. Interface assignment
+---
 
-Logged in as `root`, chose **1) Assign interfaces** and answered **N** to LAGGs and VLANs.
+## 5. Assign the interfaces
+
+1. Log in as `root` with the password you set.
+2. Enter **1** (Assign interfaces).
+3. Answer **N** to configure LAGGs and **N** to configure VLANs.
+4. OPNsense lists every interface with its MAC address. Match each `emX` to your MAC table and fill in the last column.
+
+   ![Valid interfaces](images/01-fw-01/37-valid-interfaces.png)
+
+5. Answer the prompts using your table. In this build:
+
+   ```
+   WAN interface         em0
+   LAN interface         em1    (Management)
+   Optional interface 1  em2    (Users)
+   Optional interface 2  em3    (Servers)
+   Optional interface 3  em4    (SOC)
+   Optional interface 4  em5    (DMZ)
+   Optional interface 5  press Enter to finish
+   Proceed?              y
+   ```
+
+![Assignment summary](images/01-fw-01/39-assignment-summary.png)
+
+<details>
+<summary>Screenshots: console steps</summary>
 
 ![Console menu](images/01-fw-01/35-console-menu.png)
 ![LAGG and VLAN](images/01-fw-01/36-lagg-vlan.png)
-
-The list of valid interfaces shows each MAC address, which I checked against my table before assigning anything.
-
-![Valid interfaces](images/01-fw-01/37-valid-interfaces.png)
-
-```
-WAN  -> em0
-LAN  -> em1   (Management)
-OPT1 -> em2   (Users)
-OPT2 -> em3   (Servers)
-OPT3 -> em4   (SOC)
-OPT4 -> em5   (DMZ)
-```
-
 ![Assignment](images/01-fw-01/38-assign-interfaces.png)
-![Summary](images/01-fw-01/39-assignment-summary.png)
+</details>
 
-## 6. LAN address
+---
 
-**2) Set interface IP address > LAN**:
+## 6. Set the LAN (Management) address
 
-```
-IPv4 via DHCP                     N
-IPv4 address                      10.77.10.1/24
-Upstream gateway                  none
-IPv6                              none
-DHCP server on LAN                N   (MGMT-01 uses a static IP)
-Switch GUI to HTTP                N
-New self-signed certificate       N
-Restore GUI defaults              N
-```
+Enter **2** (Set interface IP address), choose **LAN**, and answer:
+
+| Prompt | Answer |
+|---|---|
+| Configure IPv4 address via DHCP? | N |
+| New LAN IPv4 address | `10.77.10.1` |
+| Subnet bit count | `24` |
+| Upstream gateway | Enter (none, LAN has no gateway) |
+| Configure IPv6 via WAN tracking? | N |
+| Configure IPv6 via DHCP6? | N |
+| New LAN IPv6 address | Enter (none) |
+| Enable the DHCP server on LAN? | N (MGMT-01 uses a static address) |
+| Change the web GUI protocol to HTTP? | N |
+| Generate a new self-signed certificate? | N |
+| Restore web GUI access defaults? | N |
+
+<details>
+<summary>Screenshots: LAN address</summary>
 
 ![Select LAN](images/01-fw-01/40-set-ip-select-lan.png)
 ![IPv4](images/01-fw-01/41-lan-ipv4.png)
-![Remaining options](images/01-fw-01/42-lan-ipv6-dhcp-gui.png)
+![IPv6, DHCP and GUI options](images/01-fw-01/42-lan-ipv6-dhcp-gui.png)
+</details>
 
-## Result
+---
+
+## 7. Verify
+
+The console should now show:
 
 ```
 LAN  (em1) -> v4: 10.77.10.1/24
@@ -174,33 +241,36 @@ OPT1 (em2) ->
 OPT2 (em3) ->
 OPT3 (em4) ->
 OPT4 (em5) ->
-WAN  (em0) -> v4/DHCP4: 192.168.208.133/24
+WAN  (em0) -> v4/DHCP4: 192.168.208.x/24
 ```
 
 ![Console after setup](images/01-fw-01/43-final-console.png)
 
-The WAN got an address from VMware NAT and the Management interface is up. The OPT interfaces get their names and addresses from the web GUI.
+- **LAN** has `10.77.10.1/24`.
+- **WAN** has an address from the VMnet8 subnet.
+- **OPT1 to OPT4** have no address yet. They are named and configured from the web GUI.
+- Enter **7** (Ping host) and ping `8.8.8.8` to confirm the WAN reaches the internet.
 
-Web GUI certificate fingerprint, to compare on first login from MGMT-01:
+Write down the **HTTPS SHA256** fingerprint shown above the menu. On the first login from MGMT-01, compare it with the certificate the browser shows. If they match, you are talking to FW-01 and not to something else on the network.
 
-```
-SHA256 3D 77 F7 96 C5 1B C4 DF 3D 22 18 40 9F 7F D4 4B
-       7B 20 BF EE 75 53 84 4B 40 EC F8 DD 1E 48 44 60
-```
+---
 
-## Problems I ran into
+## Troubleshooting
 
-| Problem | What I did |
-|---|---|
-| New network adapters defaulted to NAT | Switched each one to Custom > VMnetX before the first boot |
-| Installer warned about RAM below 3000 MB | Proceeded anyway, the install works fine with 2 GB |
-| OPNsense put LAN on em0 and WAN on em1 | Reassigned from the console using the MAC table |
-| Interfaces show up as `em` instead of `vmx` | Normal for the FreeBSD guest type, VMware gives it Intel e1000 adapters |
+| Problem | Cause | Fix |
+|---|---|---|
+| All interfaces are on the WAN | New adapters default to NAT in VMware | Set adapters 2 to 6 to Custom > VMnetX |
+| Installer warns about less than 3000 MB RAM | It recommends more memory for the live installer | Select Proceed anyway, 2 GB is enough |
+| LAN is on em0 and WAN on em1 after install | OPNsense default assignment | Reassign with option 1 using the MAC table |
+| Interfaces are called `em` instead of `vmx` | VMware gives FreeBSD guests Intel e1000 adapters | Nothing to fix, names differ only |
+| VM boots into the installer again | ISO still connected | Uncheck Connected and Connect at power on for the CD/DVD |
 
-## Still to do
+## Next
 
-- Build MGMT-01 and log in to the web GUI
-- Initial wizard: hostname, domain `corp.nexora.test`, timezone, WAN settings
-- Name and address the OPT interfaces
-- Limit the GUI to the Management interface
-- Update to the latest 26.7.x and take a `FW-01-base` snapshot
+The remaining FW-01 configuration is done from the web GUI, which is only reachable from the Management network. Build MGMT-01 first, then finish FW-01:
+
+- Setup wizard: hostname `FW-01`, domain `corp.nexora.test`, timezone, WAN settings
+- Name and address OPT1 to OPT4
+- Restrict the web GUI to the LAN interface
+- Update to the latest 26.7.x
+- Snapshot `FW-01-base`
