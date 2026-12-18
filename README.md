@@ -1,22 +1,111 @@
 # NEXORA Lab
 
-I built this lab to practice security work in an environment that looks and behaves like a real company network. NEXORA (`corp.nexora.test`) is a fictional company with users, servers, a DMZ, a SOC and its own firewall, all running in VMware Workstation on a single machine.
+A virtual enterprise network built at home to practice security operations end to end: monitoring, detection, incident response, forensics, offensive testing and malware analysis.
 
-I use it for SOC monitoring, incident response, DFIR, red team / purple team exercises and malware analysis. Every machine has its own build page below, so the whole environment can be rebuilt from scratch.
+NEXORA (`corp.nexora.test`) is a fictional company with segmented networks, an Active Directory domain, employee workstations, public-facing services in a DMZ and a SOC that monitors all of it. Everything runs in VMware Workstation on a single host, and every machine is documented step by step so the environment can be rebuilt from scratch.
 
 ![Network topology](docs/topology.png)
+
+## What this lab covers
+
+| Area | What I practice here |
+|---|---|
+| Network security | Segmentation, firewall policy, IDS on the perimeter |
+| SOC operations | Log collection with Wazuh, alert triage, writing detection rules |
+| Incident response | Handling an alert from detection to closure, case tracking in DFIR-IRIS |
+| Digital forensics | Memory and disk analysis of compromised machines |
+| Offensive security | External and internal penetration testing, Active Directory attacks |
+| Purple teaming | Running attacks and checking what the SOC detects and what it misses |
+| Malware analysis | Static and dynamic analysis in an isolated network |
+
+## Design decisions
+
+- **Segmented like a real company.** Users, servers, SOC, DMZ and management each have their own network. Every packet between them goes through the firewall, so access is controlled and logged.
+- **Isolated management.** The host has no adapter on any lab network. Administration is done from a dedicated VM (MGMT-01), and no other network can reach the management network.
+- **Realistic analyst workflow.** Investigations are done from an analyst workstation inside the SOC network, with alerts in Wazuh and cases in DFIR-IRIS.
+- **One attacker, two positions.** The Kali VM moves between the WAN (external test) and the Users network (assumed breach) by switching its network adapter.
+- **Malware stays contained.** The malware lab is a VMware LAN segment with no route to any other network, with REMnux simulating internet services.
+
+## Progress
+
+| Stage | Status |
+|---|---|
+| VMware virtual networks | Done |
+| FW-01 - OPNsense (console setup) | Done |
+| MGMT-01 - admin workstation | In progress |
+| FW-01 - web GUI configuration and firewall policy | Planned |
+| Golden images (Windows 11, Ubuntu Server) | Planned |
+| Active Directory and employee workstations | Planned |
+| SOC stack (Wazuh, DFIR-IRIS, analyst workstation) | Planned |
+| DMZ and internal services | Planned |
+| Attacker and malware lab | Planned |
+| Attack scenarios and investigation reports | Planned |
+
+## Build guides
+
+Follow them in order. Each guide covers the purpose of the machine, exact settings, steps with screenshots, verification and troubleshooting.
+
+1. [VMware virtual networks](build/00-vmware-networks.md)
+2. [FW-01 - OPNsense](build/01-fw-01-opnsense.md)
 
 ## Stack
 
 | Component | Choice |
 |---|---|
 | Hypervisor | VMware Workstation Pro 17.5 |
-| Firewall / router | OPNsense 26.7 |
+| Firewall / router / IDS | OPNsense 26.7, Suricata |
 | SIEM | Wazuh |
 | Case management | DFIR-IRIS |
+| Endpoint forensics | Velociraptor, KAPE, Volatility 3 |
 | Directory | Active Directory (`corp.nexora.test`) |
 | Attacker | Kali Linux |
 | Malware analysis | FLARE-VM, REMnux |
+
+## Networks
+
+| Network | VMware | Subnet | Gateway | Purpose |
+|---|---|---|---|---|
+| WAN | VMnet8 (NAT) | 192.168.208.0/24 | DHCP | Internet access, external attacker |
+| Management | VMnet2 | 10.77.10.0/24 | 10.77.10.1 | Administration only |
+| Users | VMnet3 | 10.77.20.0/24 | 10.77.20.1 | Employee workstations |
+| Servers | VMnet4 | 10.77.30.0/24 | 10.77.30.1 | Domain controller, internal apps |
+| SOC | VMnet5 | 10.77.40.0/24 | 10.77.40.1 | SIEM, case management, analyst |
+| DMZ | VMnet7 | 10.77.60.0/24 | 10.77.60.1 | Public website and mail |
+| Malware | LAN segment | 10.77.99.0/24 | none | Isolated, no route anywhere |
+
+## Machines
+
+| Hostname | OS | Network | IP | Role |
+|---|---|---|---|---|
+| FW-01 | OPNsense 26.7 | All | .1 on each network | Firewall, routing, IDS |
+| MGMT-01 | Xubuntu 24.04 | Management | 10.77.10.10 | Admin workstation |
+| DC-01 | Windows Server 2022 | Servers | 10.77.30.10 | AD DS, DNS, AD CS, file share |
+| APP-01 | Ubuntu Server | Servers | 10.77.30.20 | Internal app, MySQL |
+| WIN-EMP-01 | Windows 11 | Users | 10.77.20.21 | Employee workstation |
+| WIN-EMP-02 | Windows 11 | Users | 10.77.20.22 | Employee workstation |
+| DMZ-01 | Ubuntu Server | DMZ | 10.77.60.10 | Company website, mail server |
+| WAZUH-01 | Ubuntu Server | SOC | 10.77.40.10 | Wazuh SIEM |
+| SOC-01 | Ubuntu Server | SOC | 10.77.40.20 | DFIR-IRIS, Velociraptor |
+| ANALYST-01 | Windows 11 | SOC | 10.77.40.30 | SOC and DFIR workstation |
+| RED-01 | Kali Linux | WAN or Users | DHCP / 10.77.20.66 | Attacker |
+| MAL-WIN-01 | Windows, FLARE-VM | Malware | 10.77.99.10 | Malware analysis |
+| MAL-LNX-01 | REMnux | Malware | 10.77.99.20 | INetSim, analysis |
+
+## Firewall policy
+
+Target policy, applied during the FW-01 web GUI configuration. Default deny between networks, only the flows below are allowed.
+
+| From | To | Allowed |
+|---|---|---|
+| Management | Internal networks | Admin access (web GUIs, SSH, RDP) |
+| Any other network | Management | Nothing |
+| WAN | DMZ | HTTP, HTTPS, SMTP (port forwards) |
+| Users | Servers | DNS, Kerberos, LDAP, SMB, internal app |
+| Users | Internet | HTTP, HTTPS |
+| DMZ | Users, Servers | Nothing |
+| All endpoints | WAZUH-01 | Agent traffic (1514, 1515) |
+| SOC | Users, Servers, DMZ | Investigation and evidence collection |
+| Malware | Anywhere | No route |
 
 ## Host requirements
 
@@ -24,69 +113,36 @@ I use it for SOC monitoring, incident response, DFIR, red team / purple team exe
 |---|---|---|
 | RAM | 32 GB | 16 GB |
 | Storage | 1 TB SSD | 500 GB SSD |
-| CPU | 8 cores | 4 cores |
 | Software | VMware Workstation Pro 17.5+, 7-Zip | |
 
-Machines are never all running at once. Each exercise starts only the machines it needs (see [Running on 16 GB](#running-on-16-gb)).
+Machines never run all at once. Each exercise starts only what it needs.
 
-## How to use this repo
+<details>
+<summary>Running the lab on 16 GB</summary>
 
-Follow the build pages in order. Each page lists what the machine is for, the exact settings, the steps with screenshots, how to verify the result and the problems I hit along the way. IP addresses and hostnames match the tables below, so the pages can be followed as they are.
-
-## Networks
-
-| Network | VMware | Subnet | Gateway | Purpose |
-|---|---|---|---|---|
-| WAN | VMnet8 (NAT) | 192.168.208.0/24 | DHCP | Internet access, external attacker |
-| Management | VMnet2 | 10.77.10.0/24 | 10.77.10.1 | Admin workstation only |
-| Users | VMnet3 | 10.77.20.0/24 | 10.77.20.1 | Employee workstations |
-| Servers | VMnet4 | 10.77.30.0/24 | 10.77.30.1 | Domain controller, internal apps |
-| SOC | VMnet5 | 10.77.40.0/24 | 10.77.40.1 | SIEM, case management, analyst |
-| DMZ | VMnet7 | 10.77.60.0/24 | 10.77.60.1 | Public website and mail |
-| Malware | LAN segment | 10.77.99.0/24 | none | Isolated, no route anywhere |
-
-The host has no adapter on any lab network. I manage everything from MGMT-01 through the VMware console, so nothing inside the lab can reach my host over the network.
-
-## Machines
-
-| Hostname | OS | Network | IP | Role | Build page |
-|---|---|---|---|---|---|
-| FW-01 | OPNsense 26.7 | All | .1 on each network | Firewall, routing, IDS | [01-fw-01-opnsense](build/01-fw-01-opnsense.md) |
-| MGMT-01 | Xubuntu 24.04 | Management | 10.77.10.10 | Admin workstation | in progress |
-| DC-01 | Windows Server 2022 | Servers | 10.77.30.10 | AD DS, DNS, AD CS, file share | planned |
-| APP-01 | Ubuntu Server | Servers | 10.77.30.20 | Internal app + MySQL | planned |
-| WIN-EMP-01 | Windows 11 | Users | 10.77.20.21 | Employee workstation | planned |
-| WIN-EMP-02 | Windows 11 | Users | 10.77.20.22 | Employee workstation | planned |
-| DMZ-01 | Ubuntu Server | DMZ | 10.77.60.10 | Company website, mail server | planned |
-| WAZUH-01 | Ubuntu Server | SOC | 10.77.40.10 | Wazuh SIEM | planned |
-| SOC-01 | Ubuntu Server | SOC | 10.77.40.20 | DFIR-IRIS, Velociraptor | planned |
-| ANALYST-01 | Windows 11 | SOC | 10.77.40.30 | SOC / DFIR workstation | planned |
-| RED-01 | Kali Linux | WAN or Users | DHCP / 10.77.20.66 | Attacker | planned |
-| MAL-WIN-01 | Windows + FLARE-VM | Malware | 10.77.99.10 | Malware analysis | planned |
-| MAL-LNX-01 | REMnux | Malware | 10.77.99.20 | INetSim, analysis | planned |
-
-## Build order
-
-1. [VMware virtual networks](build/00-vmware-networks.md)
-2. [FW-01 - OPNsense](build/01-fw-01-opnsense.md)
-3. MGMT-01 - admin workstation
-4. Golden images (Windows 11, Ubuntu Server)
-5. DC-01 and employee workstations
-6. Wazuh, DFIR-IRIS, analyst workstation
-7. DMZ and internal services
-8. Attacker and malware lab
-
-## Running on 16 GB
-
-The same design works on 16 GB with a few changes. The networks, hostnames and addresses stay identical.
+The design stays the same: same networks, hostnames and addresses. Only memory and the number of running machines change.
 
 | Machine | 32 GB host | 16 GB host |
 |---|---|---|
 | FW-01 | 2 GB, Suricata on | 1 GB after install, Suricata off |
 | MGMT-01 | 2 GB | 1.5 GB |
 | DC-01 | Windows Server with desktop | Windows Server Core, 2 GB |
-| Employee workstations | both running | one running at a time |
+| Employee workstations | both running | one at a time |
 | WAZUH-01 | 6 GB | 4 GB, reduced indexer heap |
-| SOC-01 | 3 GB | 2 GB, Velociraptor later |
+| SOC-01 | 3 GB | 2 GB, Velociraptor added later |
 
-On 16 GB, generating an attack and investigating it are done as two separate phases: run the target and Wazuh during the attack, then shut the target down and start the analysis machines.
+On 16 GB, attacks and investigations run as two phases: the target and Wazuh run during the attack, then the target is shut down and the analysis machines are started.
+</details>
+
+## Repository structure
+
+```
+.
+├── README.md
+├── docs/
+│   └── topology.png / .svg        network diagram
+└── build/
+    ├── 00-vmware-networks.md      one guide per machine, in build order
+    ├── 01-fw-01-opnsense.md
+    └── images/                    screenshots, one folder per guide
+```
