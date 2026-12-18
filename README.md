@@ -34,7 +34,8 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 | FW-01 - OPNsense (install, interfaces, web GUI) | Done |
 | MGMT-01 - admin workstation | Done |
 | FW-01 - firewall policy | Planned (applied as machines are added) |
-| Golden images (Windows 11, Ubuntu Server) | Planned |
+| Ubuntu Server template | Done |
+| Windows 11 template | In progress |
 | Active Directory and employee workstations | Planned |
 | SOC stack (Wazuh, DFIR-IRIS, analyst workstation) | Planned |
 | DMZ and internal services | Planned |
@@ -49,6 +50,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 2. [FW-01 - OPNsense, part 1 (console)](build/01-fw-01-opnsense.md)
 3. [MGMT-01 - admin workstation](build/02-mgmt-01.md)
 4. [FW-01 - OPNsense, part 2 (web GUI)](build/01-fw-01-opnsense.md#part-2---web-gui)
+5. [Ubuntu Server template](build/03-template-ubuntu.md)
 
 ## Stack
 
@@ -92,6 +94,15 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 | RED-01 | Kali Linux | WAN or Users | DHCP / 10.77.20.66 | Attacker |
 | MAL-WIN-01 | Windows, FLARE-VM | Malware | 10.77.99.10 | Malware analysis |
 | MAL-LNX-01 | REMnux | Malware | 10.77.99.20 | INetSim, analysis |
+
+## Templates
+
+Servers and workstations are linked clones of prepared templates, so each new machine takes about a minute to create. See the [Ubuntu template guide](build/03-template-ubuntu.md#why-a-template) for why and how.
+
+| Template | OS | Used for |
+|---|---|---|
+| TPL-UBUNTU-2404 | Ubuntu Server 24.04.5 LTS | APP-01, DMZ-01, WAZUH-01, SOC-01 |
+| TPL-WIN11 | Windows 11 Enterprise | WIN-EMP-01, WIN-EMP-02, ANALYST-01 |
 
 ## Firewall policy
 
@@ -147,5 +158,6 @@ On 16 GB, attacks and investigations run as two phases: the target and Wazuh run
     ├── 00-vmware-networks.md      one guide per machine, in build order
     ├── 01-fw-01-opnsense.md
     ├── 02-mgmt-01.md
+    ├── 03-template-ubuntu.md
     └── images/                    screenshots, one folder per guide
 ```
