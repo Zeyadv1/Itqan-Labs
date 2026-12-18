@@ -269,7 +269,7 @@ Write down the **HTTPS SHA256** fingerprint shown above the menu. On the first l
 
 The remaining FW-01 configuration is done from the web GUI, which is only reachable from the Management network. Build MGMT-01 first, then finish FW-01:
 
-- Setup wizard: hostname `FW-01`, domain `corp.nexora.test`, timezone, WAN settings
+- Setup wizard: hostname `FW-01`, domain `corp.itqan.test`, timezone, WAN settings
 - Name and address OPT1 to OPT4
 - Restrict the web GUI to the LAN interface
 - Update to the latest 26.7.x

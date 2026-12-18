@@ -1,8 +1,8 @@
-# NEXORA Lab
+# Itqan Lab
 
 A virtual enterprise network built at home to practice security operations end to end: monitoring, detection, incident response, forensics, offensive testing and malware analysis.
 
-NEXORA (`corp.nexora.test`) is a fictional company with segmented networks, an Active Directory domain, employee workstations, public-facing services in a DMZ and a SOC that monitors all of it. Everything runs in VMware Workstation on a single host, and every machine is documented step by step so the environment can be rebuilt from scratch.
+Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Active Directory domain, employee workstations, public-facing services in a DMZ and a SOC that monitors all of it. Everything runs in VMware Workstation on a single host, and every machine is documented step by step so the environment can be rebuilt from scratch.
 
 ![Network topology](docs/topology.png)
 
@@ -57,7 +57,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 | SIEM | Wazuh |
 | Case management | DFIR-IRIS |
 | Endpoint forensics | Velociraptor, KAPE, Volatility 3 |
-| Directory | Active Directory (`corp.nexora.test`) |
+| Directory | Active Directory (`corp.itqan.test`) |
 | Attacker | Kali Linux |
 | Malware analysis | FLARE-VM, REMnux |
 
