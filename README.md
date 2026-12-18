@@ -31,9 +31,9 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 | Stage | Status |
 |---|---|
 | VMware virtual networks | Done |
-| FW-01 - OPNsense (console setup) | Done |
-| MGMT-01 - admin workstation | In progress |
-| FW-01 - web GUI configuration and firewall policy | Planned |
+| FW-01 - OPNsense (install, interfaces, web GUI) | Done |
+| MGMT-01 - admin workstation | Done |
+| FW-01 - firewall policy | Planned (applied as machines are added) |
 | Golden images (Windows 11, Ubuntu Server) | Planned |
 | Active Directory and employee workstations | Planned |
 | SOC stack (Wazuh, DFIR-IRIS, analyst workstation) | Planned |
@@ -46,7 +46,9 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 Follow them in order. Each guide covers the purpose of the machine, exact settings, steps with screenshots, verification and troubleshooting.
 
 1. [VMware virtual networks](build/00-vmware-networks.md)
-2. [FW-01 - OPNsense](build/01-fw-01-opnsense.md)
+2. [FW-01 - OPNsense, part 1 (console)](build/01-fw-01-opnsense.md)
+3. [MGMT-01 - admin workstation](build/02-mgmt-01.md)
+4. [FW-01 - OPNsense, part 2 (web GUI)](build/01-fw-01-opnsense.md#part-2---web-gui)
 
 ## Stack
 
@@ -78,7 +80,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 | Hostname | OS | Network | IP | Role |
 |---|---|---|---|---|
 | FW-01 | OPNsense 26.7 | All | .1 on each network | Firewall, routing, IDS |
-| MGMT-01 | Xubuntu 24.04 | Management | 10.77.10.10 | Admin workstation |
+| MGMT-01 | Xubuntu 26.10 | Management | 10.77.10.10 | Admin workstation |
 | DC-01 | Windows Server 2022 | Servers | 10.77.30.10 | AD DS, DNS, AD CS, file share |
 | APP-01 | Ubuntu Server | Servers | 10.77.30.20 | Internal app, MySQL |
 | WIN-EMP-01 | Windows 11 | Users | 10.77.20.21 | Employee workstation |
@@ -144,5 +146,6 @@ On 16 GB, attacks and investigations run as two phases: the target and Wazuh run
 └── build/
     ├── 00-vmware-networks.md      one guide per machine, in build order
     ├── 01-fw-01-opnsense.md
+    ├── 02-mgmt-01.md
     └── images/                    screenshots, one folder per guide
 ```
