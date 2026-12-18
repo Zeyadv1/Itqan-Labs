@@ -264,11 +264,3 @@ With the VM powered off:
 
 ---
 
-## Troubleshooting
-
-| Problem | Cause | Fix |
-|---|---|---|
-| Root volume is half the disk | Ubuntu installer default for LVM | Edit `ubuntu-lv` and set it to the maximum size |
-| Can't paste commands in the VMware console | The server console has no clipboard | SSH from the host while the template is on NAT |
-| `Login incorrect` on first login | Wrong username or password typed | Use the username from the Profile screen, not the display name |
-| SSH refused after generalizing | Host keys were already deleted | Run `sudo ssh-keygen -A` on the console, connect, generalize again at the end |
