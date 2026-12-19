@@ -38,11 +38,10 @@ This guide has two parts. Part 1 (steps 1 to 7) is done from the VMware console.
 4. Open the `.sha256` file in Notepad and compare the result with the `dvd-amd64.iso.bz2` line. They must match exactly. If they don't, download the image again.
 5. Extract the `.iso` with 7-Zip (VMware cannot boot a `.bz2` file) and keep it in a dedicated ISO folder.
 
-![SHA256 check](images/01-fw-01/02-sha256-verify.png)
-
 <details>
-<summary>Screenshot: download page</summary>
+<summary>Screenshots: download page</summary>
 
+![SHA256 check](images/01-fw-01/02-sha256-verify.png)
 ![Download page](images/01-fw-01/01-download-page.png)
 </details>
 
@@ -152,11 +151,10 @@ The last column is filled in during step 5.
 8. Select **Complete Install**, then **Reboot now**.
 9. While it reboots, open the VM settings, select **CD/DVD** and uncheck **Connected** and **Connect at power on**, so it boots from disk from now on.
 
-![RAM warning](images/01-fw-01/26-ram-warning.png)
-
 <details>
 <summary>Screenshots: installer</summary>
 
+![RAM warning](images/01-fw-01/26-ram-warning.png)
 ![Boot menu](images/01-fw-01/22-boot-menu.png)
 ![Installer login](images/01-fw-01/23-live-login-installer.png)
 ![Keymap](images/01-fw-01/24-keymap.png)
@@ -172,7 +170,11 @@ The last column is filled in during step 5.
 
 After the first boot from disk, OPNsense uses its own defaults: LAN on `em0` (192.168.1.1) and WAN on `em1`. This doesn't match the lab and is fixed next.
 
+<details>
+<summary>Screenshot: first boot</summary>
+
 ![First boot](images/01-fw-01/34-first-boot.png)
+</details>
 
 ---
 
@@ -302,16 +304,20 @@ Why these values:
 - **No DHCP on LAN.** Only MGMT-01 belongs on the Management network and it has a static address. Without DHCP, a VM attached there by mistake gets no address.
 - **Deployment type all off.** The lab has one WAN and no VPN. Automatic DHCP/DNS registration would make OPNsense answer for `corp.itqan.test` itself, while that domain will belong to the domain controller.
 
+<details>
+<summary>Screenshot: WAN settings</summary>
+
 ![WAN settings](images/01-fw-01/45-wizard-wan.png)
+</details>
+
 ![Deployment type](images/01-fw-01/46-wizard-deployment.png)
 
 When it is done, the top bar shows `root@fw-01.corp.itqan.test`.
 
-![Domain in the top bar](images/01-fw-01/63-header-domain-fixed.png)
-
 <details>
 <summary>Screenshots: wizard</summary>
 
+![Domain in the top bar](images/01-fw-01/63-header-domain-fixed.png)
 ![Welcome](images/01-fw-01/44-wizard-welcome.png)
 ![Password](images/01-fw-01/47-wizard-password.png)
 ![Apply](images/01-fw-01/48-wizard-apply.png)
@@ -345,7 +351,12 @@ Then open **Interfaces > [LAN]** and set its description to `MGMT`. Leave the ad
 > [!IMPORTANT]
 > **Save** only stores the change. Nothing is applied until you click **Apply changes**.
 
+<details>
+<summary>Screenshot: interface description</summary>
+
 ![Interface description](images/01-fw-01/50-opt-description.png)
+</details>
+
 ![IPv4 /24](images/01-fw-01/51-opt-ipv4.png)
 
 <details>
@@ -384,11 +395,10 @@ Refresh the page afterwards. If it no longer loads, open the console, choose **8
 
 **System > Firmware > Status > Check for updates**, then **Update** and reboot when asked. The version should end up on the latest 26.7.x.
 
-![Firmware status](images/01-fw-01/57-firmware-status.png)
-
 <details>
-<summary>Screenshot: update list</summary>
+<summary>Screenshots: update list</summary>
 
+![Firmware status](images/01-fw-01/57-firmware-status.png)
 ![Updates](images/01-fw-01/58-firmware-updates.png)
 </details>
 
@@ -444,3 +454,4 @@ Interfaces without addresses before Apply changes:
 
 ![Overview without addresses](images/01-fw-01/61-overview-no-ip.png)
 </details>
+

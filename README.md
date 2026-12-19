@@ -6,6 +6,11 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 
 ![Network topology](docs/topology.png)
 
+## Using this repository
+
+- **To rebuild the lab**, follow the [build guides](#build-guides) in order. Each one lists exact settings, commands and screenshots, and records the problems hit along the way.
+- **For the current state** of the lab (machines, accounts, OUs, firewall rules, DNS, snapshots), see the [lab reference](docs/lab-reference.md). Attack scenarios and investigation reports will build on it.
+
 ## What this lab covers
 
 | Area | What I practice here |
@@ -33,11 +38,12 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 | VMware virtual networks | Done |
 | FW-01 - OPNsense (install, interfaces, web GUI) | Done |
 | MGMT-01 - admin workstation | Done |
-| FW-01 - firewall policy | Planned (applied as machines are added) |
+| FW-01 - firewall policy | In progress (Users and Servers done) |
 | Ubuntu Server template | Done |
 | Windows 11 template | Done |
 | DC-01 - domain controller (AD DS, DNS, company structure) | Done |
-| Employee workstations joined to the domain | Planned |
+| WIN-EMP-01 - first employee workstation, domain-joined | Done |
+| WIN-EMP-02 | Planned |
 | SOC stack (Wazuh, DFIR-IRIS, analyst workstation) | Planned |
 | DMZ and internal services | Planned |
 | Attacker and malware lab | Planned |
@@ -54,12 +60,13 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 5. [Ubuntu Server template](build/03-template-ubuntu.md)
 6. [Windows 11 template](build/04-template-windows11.md)
 7. [DC-01 - domain controller](build/05-dc-01.md)
+8. [Users and Servers firewall policy, WIN-EMP-01](build/06-users-servers-win-emp-01.md)
 
 ## Stack
 
 | Component | Choice |
 |---|---|
-| Hypervisor | VMware Workstation Pro 17.5 |
+| Hypervisor | VMware Workstation Pro 26H2 |
 | Firewall / router / IDS | OPNsense 26.7, Suricata |
 | SIEM | Wazuh |
 | Case management | DFIR-IRIS |
@@ -100,7 +107,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 
 ## Templates
 
-Servers and workstations are linked clones of prepared templates, so each new machine takes about a minute to create. See the [Ubuntu template guide](build/03-template-ubuntu.md#why-a-template) for why and how.
+Servers and workstations are cloned from prepared templates instead of being installed one by one. Linux servers are linked clones and take about a minute. Windows workstations are full clones, because VMware can't link-clone the encrypted Windows template that holds the virtual TPM. See the [Ubuntu template guide](build/03-template-ubuntu.md#why-a-template) for why and how.
 
 | Template | OS | Used for |
 |---|---|---|
@@ -109,19 +116,20 @@ Servers and workstations are linked clones of prepared templates, so each new ma
 
 ## Firewall policy
 
-Target policy, applied during the FW-01 web GUI configuration. Default deny between networks, only the flows below are allowed.
+Default deny between networks, only the flows below are allowed. Rules are added network by network as machines are built. The exact rules in place are in the [lab reference](docs/lab-reference.md#firewall).
 
-| From | To | Allowed |
-|---|---|---|
-| Management | Internal networks | Admin access (web GUIs, SSH, RDP) |
-| Any other network | Management | Nothing |
-| WAN | DMZ | HTTP, HTTPS, SMTP (port forwards) |
-| Users | Servers | DNS, Kerberos, LDAP, SMB, internal app |
-| Users | Internet | HTTP, HTTPS |
-| DMZ | Users, Servers | Nothing |
-| All endpoints | WAZUH-01 | Agent traffic (1514, 1515) |
-| SOC | Users, Servers, DMZ | Investigation and evidence collection |
-| Malware | Anywhere | No route |
+| From | To | Allowed | Status |
+|---|---|---|---|
+| Management | Internal networks | Admin access (web GUIs, SSH, RDP) | In place (allow all for now) |
+| Any other network | Management | Nothing | In place |
+| WAN | DMZ | HTTP, HTTPS, SMTP (port forwards) | Planned |
+| Users | Servers | DNS, Kerberos, LDAP, SMB, internal app | In place for DC-01 |
+| Users | Internet | HTTP, HTTPS | In place |
+| Servers | Internet | HTTP, HTTPS (updates) | In place |
+| DMZ | Users, Servers | Nothing | In place (no rules) |
+| All endpoints | WAZUH-01 | Agent traffic (1514, 1515) | Planned |
+| SOC | Users, Servers, DMZ | Investigation and evidence collection | Planned |
+| Malware | Anywhere | No route | Planned |
 
 ## Host requirements
 
@@ -156,7 +164,8 @@ On 16 GB, attacks and investigations run as two phases: the target and Wazuh run
 .
 ├── README.md
 ├── docs/
-│   └── topology.png / .svg        network diagram
+│   ├── topology.png / .svg        network diagram
+│   └── lab-reference.md           current state of the lab
 └── build/
     ├── 00-vmware-networks.md      one guide per machine, in build order
     ├── 01-fw-01-opnsense.md
@@ -164,5 +173,6 @@ On 16 GB, attacks and investigations run as two phases: the target and Wazuh run
     ├── 03-template-ubuntu.md
     ├── 04-template-windows11.md
     ├── 05-dc-01.md
+    ├── 06-users-servers-win-emp-01.md
     └── images/                    screenshots, one folder per guide
 ```

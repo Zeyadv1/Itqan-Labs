@@ -1,6 +1,6 @@
 # 04 - Windows 11 Template
 
-TPL-WIN11 is a prepared Windows 11 Enterprise install that the Windows workstations are cloned from: WIN-EMP-01, WIN-EMP-02 and ANALYST-01. The idea is the same as the [Ubuntu template](03-template-ubuntu.md#why-a-template): install, update and generalize once, then create linked clones in about a minute.
+TPL-WIN11 is a prepared Windows 11 Enterprise install that the Windows workstations are cloned from: WIN-EMP-01, WIN-EMP-02 and ANALYST-01. The idea is the same as the [Ubuntu template](03-template-ubuntu.md#why-a-template): install, update and generalize once, then clone it for every new workstation.
 
 | Setting | Value |
 |---|---|
@@ -15,7 +15,7 @@ TPL-WIN11 is a prepared Windows 11 Enterprise install that the Windows workstati
 
 - **Licensed for lab use.** The evaluation is free, fully featured and meant for testing.
 - **Same edition companies use.** It includes features that Pro lacks, such as **Credential Guard** (protects credentials in memory against tools like Mimikatz) and full **AppLocker** (controls which programs may run). Both are useful for attack and defense scenarios later.
-- **90 days per machine.** `slmgr /rearm` extends it, and since every workstation is a linked clone, an expired one can simply be recreated from the template.
+- **90 days per machine.** `slmgr /rearm` extends it, and since every workstation is cloned from the template, an expired one can simply be recreated.
 
 > [!IMPORTANT]
 > Every clone inherits the `labadmin` account and password. Write them down. Employees will later log in with domain accounts from DC-01, not with this account.
@@ -64,11 +64,11 @@ In **Customize Hardware**: attach the ISO, keep the network adapter on **NAT** b
 **Why install offline:** with a network connection, setup pushes for a Microsoft account. Without one, it creates a local account directly, which is what a lab template needs.
 
 ![Encryption for the TPM](images/04-tpl-win11/06-encryption-tpm.png)
-![Network not connected at power on](images/04-tpl-win11/13-network-disconnected.png)
 
 <details>
 <summary>Screenshots: wizard</summary>
 
+![Network not connected at power on](images/04-tpl-win11/13-network-disconnected.png)
 ![Guest OS](images/04-tpl-win11/04-guest-os.png)
 ![Name and location](images/04-tpl-win11/05-name-location.png)
 ![UEFI and Secure Boot](images/04-tpl-win11/07-uefi-secure-boot.png)
@@ -101,11 +101,10 @@ Power on and click inside the VM window, then press a key as soon as **Press any
 
 When the first part of setup finishes and the VM restarts, **disconnect the ISO** (VMware status bar > CD/DVD > Disconnect) so it continues from the disk instead of starting setup again.
 
-![Language and region](images/04-tpl-win11/14-language-region.png)
-
 <details>
 <summary>Screenshots: setup</summary>
 
+![Language and region](images/04-tpl-win11/14-language-region.png)
 ![Keyboard](images/04-tpl-win11/15-keyboard.png)
 ![Setup option](images/04-tpl-win11/16-setup-option.png)
 ![Disk](images/04-tpl-win11/17-select-disk.png)
@@ -125,12 +124,11 @@ When the first part of setup finishes and the VM restarts, **disconnect the ISO*
 
 Turning the privacy options off reduces background traffic to Microsoft and keeps the logs cleaner. Less noise makes investigations easier later.
 
-![No internet](images/04-tpl-win11/20-no-internet.png)
-![Privacy settings](images/04-tpl-win11/22-privacy.png)
-
 <details>
 <summary>Screenshots: OOBE</summary>
 
+![No internet](images/04-tpl-win11/20-no-internet.png)
+![Privacy settings](images/04-tpl-win11/22-privacy.png)
 ![Country](images/04-tpl-win11/19-country.png)
 ![Account name](images/04-tpl-win11/21-account-name.png)
 </details>
@@ -143,11 +141,10 @@ Turning the privacy options off reduces background traffic to Microsoft and keep
 
 VMware Tools adds the VMware drivers for display, network and disk (Windows runs noticeably faster with them), plus copy and paste, window resizing and time sync.
 
-![Install VMware Tools](images/04-tpl-win11/23-install-vmware-tools.png)
-
 <details>
 <summary>Screenshots: VMware Tools setup</summary>
 
+![Install VMware Tools](images/04-tpl-win11/23-install-vmware-tools.png)
 ![Typical](images/04-tpl-win11/24-tools-typical.png)
 ![Finished](images/04-tpl-win11/25-tools-finished.png)
 </details>
@@ -162,7 +159,12 @@ VMware Tools adds the VMware drivers for display, network and disk (Windows runs
 
 Updating the template once means every clone starts patched, instead of each one spending an hour on updates after it is created.
 
+<details>
+<summary>Screenshot: time sync</summary>
+
 ![Time sync](images/04-tpl-win11/27-time-sync.png)
+</details>
+
 ![Up to date](images/04-tpl-win11/31-up-to-date.png)
 
 <details>
@@ -237,7 +239,11 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 Success means the VM shuts down by itself after a few minutes, with no error.
 
+<details>
+<summary>Screenshot: sysprep running</summary>
+
 ![Sysprep running](images/04-tpl-win11/39-sysprep-running.png)
+</details>
 
 > [!CAUTION]
 > Don't boot the template after Sysprep, or it runs the first-run setup and the generalization is lost.
@@ -253,12 +259,14 @@ With the VM powered off:
 3. **Snapshot > Take Snapshot**: `template-base`, description `Windows 11 Enterprise, VMware Tools, updated, sysprepped`.
 4. **Options > Advanced**: check **Use this virtual machine as a linked clone template**.
 
-![Snapshot](images/04-tpl-win11/41-snapshot.png)
-![Template mode](images/04-tpl-win11/42-template-mode.png)
+> [!NOTE]
+> Windows clones are **full clones**, not linked clones like the Ubuntu servers. VMware can't create a linked clone of an encrypted VM, and this template is partly encrypted for the virtual TPM. A full clone takes a few minutes and about 25 to 35 GB per workstation. Template mode still protects the template and its snapshot from accidental changes. See [WIN-EMP-01](06-users-servers-win-emp-01.md#troubleshooting).
 
 <details>
-<summary>Screenshot: network disconnected</summary>
+<summary>Screenshots: snapshot, template mode and network</summary>
 
+![Snapshot](images/04-tpl-win11/41-snapshot.png)
+![Template mode](images/04-tpl-win11/42-template-mode.png)
 ![NIC](images/04-tpl-win11/40-nic-disconnected.png)
 </details>
 

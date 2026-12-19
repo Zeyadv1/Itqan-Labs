@@ -59,12 +59,11 @@ Same wizard as [MGMT-01](02-mgmt-01.md#2-create-the-vm), with these values:
 
 **Why NAT:** the template needs internet access for updates. The internal lab networks block everything until firewall rules are added, and the template isn't part of the lab, so it uses VMware NAT directly while it is being built.
 
+<details>
+<summary>Screenshots: hardware</summary>
+
 ![Name and location](images/03-tpl-ubuntu/02-name-location.png)
 ![50 GB disk](images/03-tpl-ubuntu/03-disk-50gb.png)
-
-<details>
-<summary>Screenshot: hardware</summary>
-
 ![Hardware](images/03-tpl-ubuntu/04-hardware-nat.png)
 </details>
 
@@ -242,7 +241,11 @@ sudo shutdown now
 
 The SSH session closes when the VM shuts down. That is expected.
 
+<details>
+<summary>Screenshot: generalize and shutdown</summary>
+
 ![Generalize and shutdown](images/03-tpl-ubuntu/30-generalize-shutdown.png)
+</details>
 
 > [!CAUTION]
 > Don't boot the template again after this step, or it regenerates its ID and keys. To update it later: boot it, update, repeat step 8, then take a new snapshot.
@@ -258,9 +261,13 @@ With the VM powered off:
 3. **Snapshot > Take Snapshot**: name `template-base`, description `Ubuntu 24.04.5, updated, generalized`. Linked clones are created from a snapshot, so this is required.
 4. **Options > Advanced**: check **Enable Template mode (to be used for cloning)**.
 
+<details>
+<summary>Screenshots</summary>
+
 ![Network disconnected](images/03-tpl-ubuntu/31-nic-disconnected.png)
 ![Snapshot](images/03-tpl-ubuntu/32-snapshot.png)
 ![Template mode](images/03-tpl-ubuntu/33-template-mode.png)
+</details>
 
 ---
 
