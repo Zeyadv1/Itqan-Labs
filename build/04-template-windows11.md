@@ -98,8 +98,6 @@ Power on and click inside the VM window, then press a key as soon as **Press any
 
 **Why the Saudi region:** Itqan is a Saudi company, so its machines use the local region and Riyadh time. Every machine in the lab, including the firewall and the Linux servers, runs on the same time zone, so events from different machines line up when they are compared in Wazuh or during an investigation. Windows stores log timestamps in UTC internally and displays them in local time, so a consistent time zone across the lab is what matters.
 
-> [!TIP]
-> The Arabic (Saudi Arabia) format can use the Hijri calendar. Check that dates show in the Gregorian calendar (**Settings > Time & language > Language & region > Regional format**), because analysis tools and scripts expect Gregorian dates.
 
 When the first part of setup finishes and the VM restarts, **disconnect the ISO** (VMware status bar > CD/DVD > Disconnect) so it continues from the disk instead of starting setup again.
 
