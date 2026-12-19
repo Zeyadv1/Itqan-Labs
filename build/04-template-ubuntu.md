@@ -1,4 +1,4 @@
-# 03 - Ubuntu Server Template
+# 04 - Ubuntu Server Template
 
 TPL-UBUNTU-2404 is a prepared Ubuntu Server install that every Linux server in the lab is cloned from: APP-01, DMZ-01, WAZUH-01 and SOC-01.
 
@@ -8,6 +8,8 @@ TPL-UBUNTU-2404 is a prepared Ubuntu Server install that every Linux server in t
 | vCPU / RAM / Disk | 2 / 2 GB / 50 GB (thin, grows as used) |
 | Network during build | NAT, disconnected once the template is done |
 | Snapshot | `template-base` |
+
+**Before you start:** nothing from the lab networks is needed. The template is built on VMware NAT, outside the lab.
 
 ## Why a template
 
@@ -37,7 +39,7 @@ From https://ubuntu.com/download/server, download **Ubuntu Server 24.04 LTS** (l
 <details>
 <summary>Screenshot: download page</summary>
 
-![Download page](images/03-tpl-ubuntu/01-download-page.png)
+![Download page](images/04-tpl-ubuntu/01-download-page.png)
 </details>
 
 ---
@@ -62,9 +64,9 @@ Same wizard as [MGMT-01](02-mgmt-01.md#2-create-the-vm), with these values:
 <details>
 <summary>Screenshots: hardware</summary>
 
-![Name and location](images/03-tpl-ubuntu/02-name-location.png)
-![50 GB disk](images/03-tpl-ubuntu/03-disk-50gb.png)
-![Hardware](images/03-tpl-ubuntu/04-hardware-nat.png)
+![Name and location](images/04-tpl-ubuntu/02-name-location.png)
+![50 GB disk](images/04-tpl-ubuntu/03-disk-50gb.png)
+![Hardware](images/04-tpl-ubuntu/04-hardware-nat.png)
 </details>
 
 ---
@@ -97,30 +99,30 @@ Same wizard as [MGMT-01](02-mgmt-01.md#2-create-the-vm), with these values:
 2. Set **Size** to the maximum shown (`47.996G` here) and **Save**.
 3. `/` in **FILE SYSTEM SUMMARY** now shows about 48 GB and the free space is gone.
 
-![Default layout, half the disk](images/03-tpl-ubuntu/13-storage-default-half.png)
-![Fixed layout](images/03-tpl-ubuntu/16-storage-fixed.png)
+![Default layout, half the disk](images/04-tpl-ubuntu/13-storage-default-half.png)
+![Fixed layout](images/04-tpl-ubuntu/16-storage-fixed.png)
 
 <details>
 <summary>Screenshots: installer</summary>
 
-![GRUB](images/03-tpl-ubuntu/05-grub.png)
-![Language](images/03-tpl-ubuntu/06-language.png)
-![Keyboard](images/03-tpl-ubuntu/07-keyboard.png)
-![Install type](images/03-tpl-ubuntu/08-install-type.png)
-![Network](images/03-tpl-ubuntu/09-network-dhcp.png)
-![Proxy](images/03-tpl-ubuntu/10-proxy.png)
-![Mirror](images/03-tpl-ubuntu/11-mirror.png)
-![Guided storage](images/03-tpl-ubuntu/12-guided-storage.png)
-![Edit ubuntu-lv](images/03-tpl-ubuntu/14-edit-ubuntu-lv.png)
-![Resize to max](images/03-tpl-ubuntu/15-resize-to-max.png)
-![Confirm](images/03-tpl-ubuntu/17-confirm-destructive.png)
-![Profile](images/03-tpl-ubuntu/18-profile.png)
-![Ubuntu Pro](images/03-tpl-ubuntu/19-ubuntu-pro-skip.png)
-![SSH](images/03-tpl-ubuntu/20-ssh.png)
-![Snaps](images/03-tpl-ubuntu/21-snaps.png)
-![Installing](images/03-tpl-ubuntu/22-installing.png)
-![Complete](images/03-tpl-ubuntu/23-install-complete.png)
-![Disconnect ISO](images/03-tpl-ubuntu/24-disconnect-iso.png)
+![GRUB](images/04-tpl-ubuntu/05-grub.png)
+![Language](images/04-tpl-ubuntu/06-language.png)
+![Keyboard](images/04-tpl-ubuntu/07-keyboard.png)
+![Install type](images/04-tpl-ubuntu/08-install-type.png)
+![Network](images/04-tpl-ubuntu/09-network-dhcp.png)
+![Proxy](images/04-tpl-ubuntu/10-proxy.png)
+![Mirror](images/04-tpl-ubuntu/11-mirror.png)
+![Guided storage](images/04-tpl-ubuntu/12-guided-storage.png)
+![Edit ubuntu-lv](images/04-tpl-ubuntu/14-edit-ubuntu-lv.png)
+![Resize to max](images/04-tpl-ubuntu/15-resize-to-max.png)
+![Confirm](images/04-tpl-ubuntu/17-confirm-destructive.png)
+![Profile](images/04-tpl-ubuntu/18-profile.png)
+![Ubuntu Pro](images/04-tpl-ubuntu/19-ubuntu-pro-skip.png)
+![SSH](images/04-tpl-ubuntu/20-ssh.png)
+![Snaps](images/04-tpl-ubuntu/21-snaps.png)
+![Installing](images/04-tpl-ubuntu/22-installing.png)
+![Complete](images/04-tpl-ubuntu/23-install-complete.png)
+![Disconnect ISO](images/04-tpl-ubuntu/24-disconnect-iso.png)
 </details>
 
 After **Reboot Now**, disconnect the ISO (uncheck **Connected** and **Connect at power on** on the CD/DVD).
@@ -164,13 +166,13 @@ timedatectl
 - `df -h /` shows about **47G**, confirming the storage fix.
 - `timedatectl` shows `Asia/Riyadh` and `System clock synchronized: yes`.
 
-![Disk size](images/03-tpl-ubuntu/26-df-check.png)
+![Disk size](images/04-tpl-ubuntu/26-df-check.png)
 
 <details>
 <summary>Screenshots: first login and timezone</summary>
 
-![First login](images/03-tpl-ubuntu/25-first-login.png)
-![Timezone](images/03-tpl-ubuntu/27-timezone.png)
+![First login](images/04-tpl-ubuntu/25-first-login.png)
+![Timezone](images/04-tpl-ubuntu/27-timezone.png)
 </details>
 
 ---
@@ -191,7 +193,7 @@ sudo apt install -y open-vm-tools curl htop
 <details>
 <summary>Screenshot: updates</summary>
 
-![apt](images/03-tpl-ubuntu/28-apt-tools.png)
+![apt](images/04-tpl-ubuntu/28-apt-tools.png)
 </details>
 
 ---
@@ -218,7 +220,7 @@ EOF
 sudo systemctl enable regen-ssh-keys.service
 ```
 
-![Service created and enabled](images/03-tpl-ubuntu/29-regen-service-ssh.png)
+![Service created and enabled](images/04-tpl-ubuntu/29-regen-service-ssh.png)
 
 ---
 
@@ -244,7 +246,7 @@ The SSH session closes when the VM shuts down. That is expected.
 <details>
 <summary>Screenshot: generalize and shutdown</summary>
 
-![Generalize and shutdown](images/03-tpl-ubuntu/30-generalize-shutdown.png)
+![Generalize and shutdown](images/04-tpl-ubuntu/30-generalize-shutdown.png)
 </details>
 
 > [!CAUTION]
@@ -264,10 +266,11 @@ With the VM powered off:
 <details>
 <summary>Screenshots</summary>
 
-![Network disconnected](images/03-tpl-ubuntu/31-nic-disconnected.png)
-![Snapshot](images/03-tpl-ubuntu/32-snapshot.png)
-![Template mode](images/03-tpl-ubuntu/33-template-mode.png)
+![Network disconnected](images/04-tpl-ubuntu/31-nic-disconnected.png)
+![Snapshot](images/04-tpl-ubuntu/32-snapshot.png)
+![Template mode](images/04-tpl-ubuntu/33-template-mode.png)
 </details>
 
 ---
 
+Next: [05 - Windows 11 Template](05-template-windows11.md)

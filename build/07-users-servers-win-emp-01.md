@@ -1,9 +1,9 @@
-# 06 - Users and Servers policy, WIN-EMP-01
+# 07 - Users and Servers Firewall Policy, WIN-EMP-01
 
 This guide does two things:
 
-1. **Firewall policy between Users and Servers.** The Users network was fully blocked and the Servers network had a temporary allow-all rule from the [DC-01 build](05-dc-01.md#2-allow-the-servers-network-out-temporary-rule). Both get real rules: employees reach the domain controller only on the ports Active Directory needs, servers only reach the internet for updates, and everything else is blocked and logged.
-2. **WIN-EMP-01**, the first employee workstation, cloned from the [Windows 11 template](04-template-windows11.md) and joined to the `corp.itqan.test` domain.
+1. **Firewall policy between Users and Servers.** The Users network was fully blocked and the Servers network had a temporary allow-all rule from the [DC-01 build](06-dc-01.md#2-allow-the-servers-network-out-temporary-rule). Both get real rules: employees reach the domain controller only on the ports Active Directory needs, servers only reach the internet for updates, and everything else is blocked and logged.
+2. **WIN-EMP-01**, the first employee workstation, cloned from the [Windows 11 template](05-template-windows11.md) and joined to the `corp.itqan.test` domain.
 
 | Setting | WIN-EMP-01 |
 |---|---|
@@ -14,11 +14,13 @@ This guide does two things:
 | Domain | `corp.itqan.test`, computer object in `Itqan > Computers > Workstations` |
 | Snapshot | `WIN-EMP-01-domain-joined` |
 
+**Before you start:** DC-01 is done with the company structure (guide 06), and the Windows 11 template exists (guide 05).
+
 > **16 GB hosts:** give WIN-EMP-01 3072 MB and run only one employee workstation at a time. The firewall part is the same.
 
 ---
 
-# Part 1 - Firewall policy
+# Firewall policy
 
 Start FW-01 and MGMT-01, and log in to OPNsense from MGMT-01 (`https://10.77.10.1`).
 
@@ -50,16 +52,16 @@ What each port in `AD_PORTS` is for:
 
 `LAB_NETS` is used inverted in the rules: "anywhere **except** the lab networks", which means the internet. That lets a machine browse the web without being able to reach the SOC, DMZ or management networks.
 
-![AD_PORTS](images/06-users-servers-win-emp-01/02-alias-ad-ports.png)
+![AD_PORTS](images/07-users-servers-win-emp-01/02-alias-ad-ports.png)
 
 <details>
 <summary>Screenshots: other aliases</summary>
 
-![Aliases page](images/06-users-servers-win-emp-01/01-aliases-page.png)
-![DC01](images/06-users-servers-win-emp-01/04-alias-dc01.png)
-![LAB_NETS](images/06-users-servers-win-emp-01/03-alias-lab-nets.png)
-![WEB_PORTS](images/06-users-servers-win-emp-01/05-alias-web-ports.png)
-![Apply](images/06-users-servers-win-emp-01/06-aliases-apply.png)
+![Aliases page](images/07-users-servers-win-emp-01/01-aliases-page.png)
+![DC01](images/07-users-servers-win-emp-01/04-alias-dc01.png)
+![LAB_NETS](images/07-users-servers-win-emp-01/03-alias-lab-nets.png)
+![WEB_PORTS](images/07-users-servers-win-emp-01/05-alias-web-ports.png)
+![Apply](images/07-users-servers-win-emp-01/06-aliases-apply.png)
 </details>
 
 ---
@@ -92,27 +94,27 @@ Then **Apply**.
 - **No DNS rule to the firewall.** Employees use DC-01 as their DNS server (port 53 in rule 1). DC-01 forwards internet names to the firewall itself.
 - **No rule for replies.** The firewall is stateful: it remembers each allowed connection and lets the reply back in automatically. Rules are written only for the side that starts the connection.
 
-![Users rules](images/06-users-servers-win-emp-01/16-users-rules-list.png)
-![Rule 3 with inverted destination](images/06-users-servers-win-emp-01/13-users-rule3-bottom.png)
+![Users rules](images/07-users-servers-win-emp-01/16-users-rules-list.png)
+![Rule 3 with inverted destination](images/07-users-servers-win-emp-01/13-users-rule3-bottom.png)
 
 <details>
 <summary>Screenshots: Users rules, field by field</summary>
 
-![Rules page](images/06-users-servers-win-emp-01/07-rules-page.png)
-![Rule 1](images/06-users-servers-win-emp-01/08-users-rule1-top.png)
-![Rule 1](images/06-users-servers-win-emp-01/09-users-rule1-bottom.png)
-![Rule 2](images/06-users-servers-win-emp-01/10-users-rule2-top.png)
-![Rule 2](images/06-users-servers-win-emp-01/11-users-rule2-bottom.png)
-![Rule 3](images/06-users-servers-win-emp-01/12-users-rule3-top.png)
-![Rule 4](images/06-users-servers-win-emp-01/14-users-rule4-top.png)
-![Rule 4](images/06-users-servers-win-emp-01/15-users-rule4-bottom.png)
+![Rules page](images/07-users-servers-win-emp-01/07-rules-page.png)
+![Rule 1](images/07-users-servers-win-emp-01/08-users-rule1-top.png)
+![Rule 1](images/07-users-servers-win-emp-01/09-users-rule1-bottom.png)
+![Rule 2](images/07-users-servers-win-emp-01/10-users-rule2-top.png)
+![Rule 2](images/07-users-servers-win-emp-01/11-users-rule2-bottom.png)
+![Rule 3](images/07-users-servers-win-emp-01/12-users-rule3-top.png)
+![Rule 4](images/07-users-servers-win-emp-01/14-users-rule4-top.png)
+![Rule 4](images/07-users-servers-win-emp-01/15-users-rule4-bottom.png)
 </details>
 
 ---
 
 ## 3. Rules on the Servers network
 
-Select **SERVERS** in the interface list and create these three, below the TEMP rule:
+Select **SERVERS** in the interface list and create these three. They go below the TEMP rule from the DC-01 build, which stays for now:
 
 | Field | Rule 1 | Rule 2 | Rule 3 |
 |---|---|---|---|
@@ -131,47 +133,54 @@ Select **SERVERS** in the interface list and create these three, below the TEMP 
 - **Rule 1** is for the DNS forwarder on DC-01. **SERVERS address** is the firewall's own IP on this network, `10.77.30.1`. The port is limited to DNS, so DC-01 can't reach anything else on the firewall, including its web GUI.
 - **Rule 2** lets servers download updates and nothing else.
 
-**Disable the TEMP rule** (click its enabled checkbox so it turns grey), then **Apply**. Disabling first instead of deleting makes it easy to turn back on if something breaks.
-
-Test on DC-01:
-
-```powershell
-Resolve-DnsName microsoft.com
-Test-NetConnection www.microsoft.com -Port 443
-Test-NetConnection 10.77.10.1 -Port 443
-```
-
-| Test | Expected | Proves |
-|---|---|---|
-| `Resolve-DnsName` | IP addresses returned | Rule 1 works |
-| Port 443 to microsoft.com | `TcpTestSucceeded : True` | Rule 2 works |
-| Port 443 to `10.77.10.1` | `TcpTestSucceeded : False` | Servers can't reach the management network |
-
-The third test **must fail**. Then delete the TEMP rule and **Apply**.
-
-**Firewall > Log Files > Live View** shows every logged rule as it matches, with the rule description in the **Label** column, such as `Servers to internet - updates`.
-
-<details>
-<summary>Screenshot: Servers rules with TEMP disabled</summary>
-
-![Servers rules, TEMP disabled](images/06-users-servers-win-emp-01/24-servers-temp-disabled.png)
-</details>
-
-![Tests on DC-01](images/06-users-servers-win-emp-01/25-dc-tests.png)
-![Final Servers rules](images/06-users-servers-win-emp-01/28-servers-rules-final.png)
-![Live View](images/06-users-servers-win-emp-01/26-live-view.png)
+Then **Apply**.
 
 <details>
 <summary>Screenshots: Servers rules, field by field</summary>
 
-![Select SERVERS](images/06-users-servers-win-emp-01/17-select-servers.png)
-![Rule 1](images/06-users-servers-win-emp-01/18-servers-rule1-top.png)
-![Rule 1](images/06-users-servers-win-emp-01/19-servers-rule1-bottom.png)
-![Rule 2](images/06-users-servers-win-emp-01/20-servers-rule2-top.png)
-![Rule 2](images/06-users-servers-win-emp-01/21-servers-rule2-bottom.png)
-![Rule 3](images/06-users-servers-win-emp-01/22-servers-rule3-top.png)
-![Rule 3](images/06-users-servers-win-emp-01/23-servers-rule3-bottom.png)
-![Delete TEMP](images/06-users-servers-win-emp-01/27-delete-temp.png)
+![Select SERVERS](images/07-users-servers-win-emp-01/17-select-servers.png)
+![Rule 1](images/07-users-servers-win-emp-01/18-servers-rule1-top.png)
+![Rule 1](images/07-users-servers-win-emp-01/19-servers-rule1-bottom.png)
+![Rule 2](images/07-users-servers-win-emp-01/20-servers-rule2-top.png)
+![Rule 2](images/07-users-servers-win-emp-01/21-servers-rule2-bottom.png)
+![Rule 3](images/07-users-servers-win-emp-01/22-servers-rule3-top.png)
+![Rule 3](images/07-users-servers-win-emp-01/23-servers-rule3-bottom.png)
+</details>
+
+---
+
+## 4. Replace the TEMP rule
+
+The TEMP rule from the DC-01 build allows everything, and it sits above the new rules, so they never match while it is active. Take it out in this order:
+
+1. **Disable it.** Click its enabled checkbox so the rule turns grey, then **Apply**. Disabling first means it can be switched back on in one click if the new rules break something.
+2. **Test from DC-01** in PowerShell:
+
+   ```powershell
+   Resolve-DnsName microsoft.com
+   Test-NetConnection www.microsoft.com -Port 443
+   Test-NetConnection 10.77.10.1 -Port 443
+   ```
+
+   | Test | Expected | Proves |
+   |---|---|---|
+   | `Resolve-DnsName` | IP addresses returned | Rule 1 works |
+   | Port 443 to microsoft.com | `TcpTestSucceeded : True` | Rule 2 works |
+   | Port 443 to `10.77.10.1` | `TcpTestSucceeded : False` | Servers can't reach the management network |
+
+   The third test **must fail**.
+3. **Delete it.** Once all three results match, delete the TEMP rule (trash icon) and **Apply**. The Servers network now has only the three rules from step 3.
+4. **Watch the log.** **Firewall > Log Files > Live View** shows every logged rule as it matches, with the rule description in the **Label** column, such as `Servers to internet - updates`.
+
+![Tests on DC-01](images/07-users-servers-win-emp-01/25-dc-tests.png)
+![Final Servers rules](images/07-users-servers-win-emp-01/28-servers-rules-final.png)
+![Live View](images/07-users-servers-win-emp-01/26-live-view.png)
+
+<details>
+<summary>Screenshots: disabling and deleting TEMP</summary>
+
+![Servers rules, TEMP disabled](images/07-users-servers-win-emp-01/24-servers-temp-disabled.png)
+![Delete TEMP](images/07-users-servers-win-emp-01/27-delete-temp.png)
 </details>
 
 ### Resulting policy
@@ -186,9 +195,9 @@ The third test **must fail**. Then delete the TEMP rule and **Apply**.
 
 ---
 
-# Part 2 - WIN-EMP-01
+# WIN-EMP-01
 
-## 4. Clone the template
+## 5. Clone the template
 
 Right-click **TPL-WIN11 > Manage > Clone**:
 
@@ -209,21 +218,21 @@ Before powering it on, open **Settings**:
 
 The template's adapter was on NAT and disconnected. The workstation has to sit in the Users network so all its traffic goes through the firewall rules above.
 
-![Full clone](images/06-users-servers-win-emp-01/32-clone-full.png)
-![VM settings](images/06-users-servers-win-emp-01/34-vm-settings.png)
+![Full clone](images/07-users-servers-win-emp-01/32-clone-full.png)
+![VM settings](images/07-users-servers-win-emp-01/34-vm-settings.png)
 
 <details>
 <summary>Screenshots: clone wizard</summary>
 
-![Clone menu](images/06-users-servers-win-emp-01/29-clone-menu.png)
-![Clone wizard](images/06-users-servers-win-emp-01/30-clone-wizard.png)
-![Clone source](images/06-users-servers-win-emp-01/31-clone-source.png)
-![Name and location](images/06-users-servers-win-emp-01/33-clone-name.png)
+![Clone menu](images/07-users-servers-win-emp-01/29-clone-menu.png)
+![Clone wizard](images/07-users-servers-win-emp-01/30-clone-wizard.png)
+![Clone source](images/07-users-servers-win-emp-01/31-clone-source.png)
+![Name and location](images/07-users-servers-win-emp-01/33-clone-name.png)
 </details>
 
 ---
 
-## 5. First-run setup (OOBE)
+## 6. First-run setup (OOBE)
 
 Because the template was sysprepped, the clone starts with the Windows first-run screens and generates its own **SID** (unique machine identifier).
 
@@ -245,19 +254,19 @@ If **I don't have internet** doesn't appear, press **Shift + F10** and run `star
 <details>
 <summary>Screenshots: OOBE</summary>
 
-![No internet](images/06-users-servers-win-emp-01/38-oobe-no-internet.png)
-![Account name](images/06-users-servers-win-emp-01/40-oobe-account.png)
-![Region](images/06-users-servers-win-emp-01/35-oobe-region.png)
-![Keyboard](images/06-users-servers-win-emp-01/36-oobe-keyboard.png)
-![Second keyboard](images/06-users-servers-win-emp-01/37-oobe-second-keyboard.png)
-![License](images/06-users-servers-win-emp-01/39-oobe-license.png)
-![Password](images/06-users-servers-win-emp-01/41-oobe-password.png)
-![Privacy](images/06-users-servers-win-emp-01/42-oobe-privacy.png)
+![No internet](images/07-users-servers-win-emp-01/38-oobe-no-internet.png)
+![Account name](images/07-users-servers-win-emp-01/40-oobe-account.png)
+![Region](images/07-users-servers-win-emp-01/35-oobe-region.png)
+![Keyboard](images/07-users-servers-win-emp-01/36-oobe-keyboard.png)
+![Second keyboard](images/07-users-servers-win-emp-01/37-oobe-second-keyboard.png)
+![License](images/07-users-servers-win-emp-01/39-oobe-license.png)
+![Password](images/07-users-servers-win-emp-01/41-oobe-password.png)
+![Privacy](images/07-users-servers-win-emp-01/42-oobe-privacy.png)
 </details>
 
 ---
 
-## 6. IP address, name and activation
+## 7. IP address, name and activation
 
 Open **PowerShell as Administrator** (the first account created in setup is a local administrator). Check the adapter name with `Get-NetAdapter`, then:
 
@@ -288,11 +297,11 @@ slmgr /ato
 
 Until the evaluation is activated online, the desktop shows **Windows License is expired** in the corner. `slmgr /ato` activates it and starts the 90-day evaluation period.
 
-![Tests and activation](images/06-users-servers-win-emp-01/43-tests-activation.png)
+![Tests and activation](images/07-users-servers-win-emp-01/43-tests-activation.png)
 
 ---
 
-## 7. Join the domain
+## 8. Join the domain
 
 ```powershell
 Add-Computer -DomainName "corp.itqan.test" -Credential "ITQAN\adm.fahad" -Restart
@@ -303,12 +312,12 @@ Joining a computer needs rights in Active Directory, so the separate admin accou
 <details>
 <summary>Screenshot: Add-Computer</summary>
 
-![Add-Computer](images/06-users-servers-win-emp-01/44-add-computer.png)
+![Add-Computer](images/07-users-servers-win-emp-01/44-add-computer.png)
 </details>
 
 ---
 
-## 8. Verify and clean up
+## 9. Verify and clean up
 
 After the restart, choose **Other user** and log in as `ITQAN\adm.fahad` (Domain Admins are local administrators on every domain computer). In PowerShell as Administrator:
 
@@ -320,23 +329,23 @@ Remove-LocalUser -Name "setup"
 
 `whoami` returns `itqan\adm.fahad` and the domain is `corp.itqan.test`. The temporary `setup` account is removed.
 
-On DC-01, **Active Directory Users and Computers > Itqan > Computers > Workstations** shows **WIN-EMP-01**. It landed there instead of the default `Computers` container because of `redircmp` in the [DC-01 guide](05-dc-01.md#11-company-structure-ous-groups-and-users).
+On DC-01, **Active Directory Users and Computers > Itqan > Computers > Workstations** shows **WIN-EMP-01**. It landed there instead of the default `Computers` container because of `redircmp` in the [DC-01 guide](06-dc-01.md#11-company-structure-ous-groups-and-users).
 
 Sign out and log in as an employee, `ITQAN\ahmed.alharbi`, to confirm domain logins work.
 
-![whoami and cleanup](images/06-users-servers-win-emp-01/45-whoami-remove-setup.png)
-![WIN-EMP-01 in Workstations](images/06-users-servers-win-emp-01/46-aduc-workstations.png)
+![whoami and cleanup](images/07-users-servers-win-emp-01/45-whoami-remove-setup.png)
+![WIN-EMP-01 in Workstations](images/07-users-servers-win-emp-01/46-aduc-workstations.png)
 
 ---
 
-## 9. Snapshot
+## 10. Snapshot
 
 Shut down WIN-EMP-01 and take a snapshot named **`WIN-EMP-01-domain-joined`**.
 
 <details>
 <summary>Screenshot: snapshot</summary>
 
-![Snapshot](images/06-users-servers-win-emp-01/47-snapshot.png)
+![Snapshot](images/07-users-servers-win-emp-01/47-snapshot.png)
 </details>
 
 ---

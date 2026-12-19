@@ -51,16 +51,16 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 
 ## Build guides
 
-Follow them in order. Each guide covers the purpose of the machine, exact settings, steps with screenshots, verification and troubleshooting.
+Follow them in order. The numbers are the build order, and each guide ends with a link to the next one. Each guide covers the purpose of the machine, exact settings, steps with screenshots, verification and troubleshooting.
 
-1. [VMware virtual networks](build/00-vmware-networks.md)
-2. [FW-01 - OPNsense, part 1 (console)](build/01-fw-01-opnsense.md)
-3. [MGMT-01 - admin workstation](build/02-mgmt-01.md)
-4. [FW-01 - OPNsense, part 2 (web GUI)](build/01-fw-01-opnsense.md#part-2---web-gui)
-5. [Ubuntu Server template](build/03-template-ubuntu.md)
-6. [Windows 11 template](build/04-template-windows11.md)
-7. [DC-01 - domain controller](build/05-dc-01.md)
-8. [Users and Servers firewall policy, WIN-EMP-01](build/06-users-servers-win-emp-01.md)
+- **00** - [VMware virtual networks](build/00-vmware-networks.md)
+- **01** - [FW-01, part 1: install and console](build/01-fw-01-console.md)
+- **02** - [MGMT-01, admin workstation](build/02-mgmt-01.md)
+- **03** - [FW-01, part 2: web GUI](build/03-fw-01-web-gui.md)
+- **04** - [Ubuntu Server template](build/04-template-ubuntu.md)
+- **05** - [Windows 11 template](build/05-template-windows11.md)
+- **06** - [DC-01, domain controller](build/06-dc-01.md)
+- **07** - [Users and Servers firewall policy, WIN-EMP-01](build/07-users-servers-win-emp-01.md)
 
 ## Stack
 
@@ -107,7 +107,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 
 ## Templates
 
-Servers and workstations are cloned from prepared templates instead of being installed one by one. Linux servers are linked clones and take about a minute. Windows workstations are full clones, because VMware can't link-clone the encrypted Windows template that holds the virtual TPM. See the [Ubuntu template guide](build/03-template-ubuntu.md#why-a-template) for why and how.
+Servers and workstations are cloned from prepared templates instead of being installed one by one. Linux servers are linked clones and take about a minute. Windows workstations are full clones, because VMware can't link-clone the encrypted Windows template that holds the virtual TPM. See the [Ubuntu template guide](build/04-template-ubuntu.md#why-a-template) for why and how.
 
 | Template | OS | Used for |
 |---|---|---|
@@ -167,12 +167,13 @@ On 16 GB, attacks and investigations run as two phases: the target and Wazuh run
 │   ├── topology.png / .svg        network diagram
 │   └── lab-reference.md           current state of the lab
 └── build/
-    ├── 00-vmware-networks.md      one guide per machine, in build order
-    ├── 01-fw-01-opnsense.md
+    ├── 00-vmware-networks.md      one guide per step, numbered in build order
+    ├── 01-fw-01-console.md
     ├── 02-mgmt-01.md
-    ├── 03-template-ubuntu.md
-    ├── 04-template-windows11.md
-    ├── 05-dc-01.md
-    ├── 06-users-servers-win-emp-01.md
+    ├── 03-fw-01-web-gui.md
+    ├── 04-template-ubuntu.md
+    ├── 05-template-windows11.md
+    ├── 06-dc-01.md
+    ├── 07-users-servers-win-emp-01.md
     └── images/                    screenshots, one folder per guide
 ```

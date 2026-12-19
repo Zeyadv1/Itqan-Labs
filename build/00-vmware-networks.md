@@ -45,4 +45,4 @@ Every lab network is a separate VMware virtual network. FW-01 (OPNsense) connect
 - VMnet8 shows NAT with its subnet (`192.168.208.0` in this lab, it may differ on yours).
 - In Windows **Control Panel > Network Connections**, there is no adapter for VMnet2, 3, 4, 5 or 7.
 
-Next: [01 - FW-01 (OPNsense)](01-fw-01-opnsense.md)
+Next: [01 - FW-01, Part 1: Install and Console](01-fw-01-console.md)

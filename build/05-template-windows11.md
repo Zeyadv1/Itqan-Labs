@@ -1,6 +1,6 @@
-# 04 - Windows 11 Template
+# 05 - Windows 11 Template
 
-TPL-WIN11 is a prepared Windows 11 Enterprise install that the Windows workstations are cloned from: WIN-EMP-01, WIN-EMP-02 and ANALYST-01. The idea is the same as the [Ubuntu template](03-template-ubuntu.md#why-a-template): install, update and generalize once, then clone it for every new workstation.
+TPL-WIN11 is a prepared Windows 11 Enterprise install that the Windows workstations are cloned from: WIN-EMP-01, WIN-EMP-02 and ANALYST-01. The idea is the same as the [Ubuntu template](04-template-ubuntu.md#why-a-template): install, update and generalize once, then clone it for every new workstation.
 
 | Setting | Value |
 |---|---|
@@ -10,6 +10,8 @@ TPL-WIN11 is a prepared Windows 11 Enterprise install that the Windows workstati
 | Local admin | `labadmin` |
 | Network during build | NAT, disconnected once the template is done |
 | Snapshot | `template-base` |
+
+**Before you start:** nothing from the lab networks is needed. Like the Ubuntu template, it is built on VMware NAT.
 
 ## Why Enterprise Evaluation
 
@@ -35,9 +37,9 @@ certutil -hashfile <file>.iso SHA256
 <details>
 <summary>Screenshots: Evaluation Center</summary>
 
-![Evaluation Center](images/04-tpl-win11/01-eval-center.png)
-![Registration](images/04-tpl-win11/02-register.png)
-![Download selection](images/04-tpl-win11/03-download-select.png)
+![Evaluation Center](images/05-tpl-win11/01-eval-center.png)
+![Registration](images/05-tpl-win11/02-register.png)
+![Download selection](images/05-tpl-win11/03-download-select.png)
 </details>
 
 ---
@@ -63,20 +65,20 @@ In **Customize Hardware**: attach the ISO, keep the network adapter on **NAT** b
 
 **Why install offline:** with a network connection, setup pushes for a Microsoft account. Without one, it creates a local account directly, which is what a lab template needs.
 
-![Encryption for the TPM](images/04-tpl-win11/06-encryption-tpm.png)
+![Encryption for the TPM](images/05-tpl-win11/06-encryption-tpm.png)
 
 <details>
 <summary>Screenshots: wizard</summary>
 
-![Network not connected at power on](images/04-tpl-win11/13-network-disconnected.png)
-![Guest OS](images/04-tpl-win11/04-guest-os.png)
-![Name and location](images/04-tpl-win11/05-name-location.png)
-![UEFI and Secure Boot](images/04-tpl-win11/07-uefi-secure-boot.png)
-![Processors](images/04-tpl-win11/08-processors.png)
-![Memory](images/04-tpl-win11/09-memory.png)
-![NVMe disk](images/04-tpl-win11/10-disk-nvme.png)
-![64 GB](images/04-tpl-win11/11-disk-64gb.png)
-![Hardware with ISO](images/04-tpl-win11/12-hardware-iso.png)
+![Network not connected at power on](images/05-tpl-win11/13-network-disconnected.png)
+![Guest OS](images/05-tpl-win11/04-guest-os.png)
+![Name and location](images/05-tpl-win11/05-name-location.png)
+![UEFI and Secure Boot](images/05-tpl-win11/07-uefi-secure-boot.png)
+![Processors](images/05-tpl-win11/08-processors.png)
+![Memory](images/05-tpl-win11/09-memory.png)
+![NVMe disk](images/05-tpl-win11/10-disk-nvme.png)
+![64 GB](images/05-tpl-win11/11-disk-64gb.png)
+![Hardware with ISO](images/05-tpl-win11/12-hardware-iso.png)
 </details>
 
 > [!NOTE]
@@ -104,11 +106,11 @@ When the first part of setup finishes and the VM restarts, **disconnect the ISO*
 <details>
 <summary>Screenshots: setup</summary>
 
-![Language and region](images/04-tpl-win11/14-language-region.png)
-![Keyboard](images/04-tpl-win11/15-keyboard.png)
-![Setup option](images/04-tpl-win11/16-setup-option.png)
-![Disk](images/04-tpl-win11/17-select-disk.png)
-![Ready to install](images/04-tpl-win11/18-ready-to-install.png)
+![Language and region](images/05-tpl-win11/14-language-region.png)
+![Keyboard](images/05-tpl-win11/15-keyboard.png)
+![Setup option](images/05-tpl-win11/16-setup-option.png)
+![Disk](images/05-tpl-win11/17-select-disk.png)
+![Ready to install](images/05-tpl-win11/18-ready-to-install.png)
 </details>
 
 ### First-run setup (OOBE)
@@ -127,10 +129,10 @@ Turning the privacy options off reduces background traffic to Microsoft and keep
 <details>
 <summary>Screenshots: OOBE</summary>
 
-![No internet](images/04-tpl-win11/20-no-internet.png)
-![Privacy settings](images/04-tpl-win11/22-privacy.png)
-![Country](images/04-tpl-win11/19-country.png)
-![Account name](images/04-tpl-win11/21-account-name.png)
+![No internet](images/05-tpl-win11/20-no-internet.png)
+![Privacy settings](images/05-tpl-win11/22-privacy.png)
+![Country](images/05-tpl-win11/19-country.png)
+![Account name](images/05-tpl-win11/21-account-name.png)
 </details>
 
 ---
@@ -144,9 +146,9 @@ VMware Tools adds the VMware drivers for display, network and disk (Windows runs
 <details>
 <summary>Screenshots: VMware Tools setup</summary>
 
-![Install VMware Tools](images/04-tpl-win11/23-install-vmware-tools.png)
-![Typical](images/04-tpl-win11/24-tools-typical.png)
-![Finished](images/04-tpl-win11/25-tools-finished.png)
+![Install VMware Tools](images/05-tpl-win11/23-install-vmware-tools.png)
+![Typical](images/05-tpl-win11/24-tools-typical.png)
+![Finished](images/05-tpl-win11/25-tools-finished.png)
 </details>
 
 ---
@@ -162,17 +164,17 @@ Updating the template once means every clone starts patched, instead of each one
 <details>
 <summary>Screenshot: time sync</summary>
 
-![Time sync](images/04-tpl-win11/27-time-sync.png)
+![Time sync](images/05-tpl-win11/27-time-sync.png)
 </details>
 
-![Up to date](images/04-tpl-win11/31-up-to-date.png)
+![Up to date](images/05-tpl-win11/31-up-to-date.png)
 
 <details>
 <summary>Screenshots: network and updates</summary>
 
-![Network connected](images/04-tpl-win11/26-network-connected.png)
-![Updates available](images/04-tpl-win11/29-updates-available.png)
-![Restart required](images/04-tpl-win11/30-restart-required.png)
+![Network connected](images/05-tpl-win11/26-network-connected.png)
+![Updates available](images/05-tpl-win11/29-updates-available.png)
+![Restart required](images/05-tpl-win11/30-restart-required.png)
 </details>
 
 ---
@@ -242,7 +244,7 @@ Success means the VM shuts down by itself after a few minutes, with no error.
 <details>
 <summary>Screenshot: sysprep running</summary>
 
-![Sysprep running](images/04-tpl-win11/39-sysprep-running.png)
+![Sysprep running](images/05-tpl-win11/39-sysprep-running.png)
 </details>
 
 > [!CAUTION]
@@ -260,14 +262,14 @@ With the VM powered off:
 4. **Options > Advanced**: check **Use this virtual machine as a linked clone template**.
 
 > [!NOTE]
-> Windows clones are **full clones**, not linked clones like the Ubuntu servers. VMware can't create a linked clone of an encrypted VM, and this template is partly encrypted for the virtual TPM. A full clone takes a few minutes and about 25 to 35 GB per workstation. Template mode still protects the template and its snapshot from accidental changes. See [WIN-EMP-01](06-users-servers-win-emp-01.md#troubleshooting).
+> Windows clones are **full clones**, not linked clones like the Ubuntu servers. VMware can't create a linked clone of an encrypted VM, and this template is partly encrypted for the virtual TPM. A full clone takes a few minutes and about 25 to 35 GB per workstation. Template mode still protects the template and its snapshot from accidental changes.
 
 <details>
 <summary>Screenshots: snapshot, template mode and network</summary>
 
-![Snapshot](images/04-tpl-win11/41-snapshot.png)
-![Template mode](images/04-tpl-win11/42-template-mode.png)
-![NIC](images/04-tpl-win11/40-nic-disconnected.png)
+![Snapshot](images/05-tpl-win11/41-snapshot.png)
+![Template mode](images/05-tpl-win11/42-template-mode.png)
+![NIC](images/05-tpl-win11/40-nic-disconnected.png)
 </details>
 
 ---
@@ -280,11 +282,11 @@ Sysprep failed twice in this build, for two different reasons. Both are common o
 
 The first run stopped with a validation error.
 
-![Sysprep validation error](images/04-tpl-win11/35-sysprep-validate-error.png)
+![Sysprep validation error](images/05-tpl-win11/35-sysprep-validate-error.png)
 
 **Cause:** the disk was encrypted with BitLocker. Windows 11 had turned on device encryption by itself because the VM has a TPM. `manage-bde` showed `Used Space Only Encrypted` at 100%. `Protection Off` looked harmless, but it only means the protection is suspended: the data was still encrypted, and Sysprep doesn't run on an encrypted disk.
 
-![BitLocker encrypted](images/04-tpl-win11/32-bitlocker-encrypted.png)
+![BitLocker encrypted](images/05-tpl-win11/32-bitlocker-encrypted.png)
 
 **Fix:**
 
@@ -295,7 +297,7 @@ The first run stopped with a validation error.
    manage-bde -status C:
    ```
 
-   ![Decryption progress and result](images/04-tpl-win11/33-bitlocker-decrypting.png)
+   ![Decryption progress and result](images/05-tpl-win11/33-bitlocker-decrypting.png)
 
 2. Stopped Windows from encrypting the template and its clones again:
 
@@ -303,7 +305,7 @@ The first run stopped with a validation error.
    reg add "HKLM\SYSTEM\CurrentControlSet\Control\BitLocker" /v PreventDeviceEncryption /t REG_DWORD /d 1 /f
    ```
 
-   ![PreventDeviceEncryption](images/04-tpl-win11/34-prevent-device-encryption.png)
+   ![PreventDeviceEncryption](images/05-tpl-win11/34-prevent-device-encryption.png)
 
 ### Problem 2: Sysprep still failed, reserved storage in use
 
@@ -320,7 +322,7 @@ Audit mode cannot be turned on if reserved storage is in use.
 An update or servicing operation may be using reserved storage.
 ```
 
-![Sysprep log](images/04-tpl-win11/36-sysprep-log-reserved-storage.png)
+![Sysprep log](images/05-tpl-win11/36-sysprep-log-reserved-storage.png)
 
 **Cause:** an update wasn't fully finished. Windows keeps about 7 GB of reserved storage for updates, and while an update operation is pending it holds that space. Sysprep refuses to run until it is released.
 
@@ -334,7 +336,7 @@ An update or servicing operation may be using reserved storage.
    reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager" /v ActiveScenario /t REG_DWORD /d 0 /f
    ```
 
-   ![Reserve manager registry](images/04-tpl-win11/37-reserve-manager-registry.png)
+   ![Reserve manager registry](images/05-tpl-win11/37-reserve-manager-registry.png)
 
 3. Ran the DISM command again. This time it succeeded, and the state changed to **disabled**:
 
@@ -343,10 +345,14 @@ An update or servicing operation may be using reserved storage.
    DISM /Online /Get-ReservedStorageState
    ```
 
-   ![Reserved storage disabled](images/04-tpl-win11/38-reserved-storage-disabled.png)
+   ![Reserved storage disabled](images/05-tpl-win11/38-reserved-storage-disabled.png)
 
 4. Ran Sysprep again. It completed and shut the VM down.
 
 ### Lesson
 
 Before running Sysprep on a Windows 11 template, check three things: Windows Update shows no pending restart, `manage-bde -status C:` shows **Fully Decrypted**, and `DISM /Online /Get-ReservedStorageState` shows **disabled**. If Sysprep still fails, the reason is always in `setupact.log`.
+
+---
+
+Next: [06 - DC-01 (Domain Controller)](06-dc-01.md)
