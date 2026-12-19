@@ -125,7 +125,7 @@ Target policy, applied during the FW-01 web GUI configuration. Default deny betw
 | | Recommended | Minimum |
 |---|---|---|
 | RAM | 32 GB | 16 GB |
-| Storage | 1 TB SSD | 500 GB SSD |
+| Storage | NVMe SSD, 500 GB free | SATA SSD, 250 GB free |
 | Software | VMware Workstation Pro 17.5+, 7-Zip | |
 
 Machines never run all at once. Each exercise starts only what it needs.
