@@ -35,7 +35,7 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 | MGMT-01 - admin workstation | Done |
 | FW-01 - firewall policy | Planned (applied as machines are added) |
 | Ubuntu Server template | Done |
-| Windows 11 template | In progress |
+| Windows 11 template | Done |
 | Active Directory and employee workstations | Planned |
 | SOC stack (Wazuh, DFIR-IRIS, analyst workstation) | Planned |
 | DMZ and internal services | Planned |
@@ -51,6 +51,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 3. [MGMT-01 - admin workstation](build/02-mgmt-01.md)
 4. [FW-01 - OPNsense, part 2 (web GUI)](build/01-fw-01-opnsense.md#part-2---web-gui)
 5. [Ubuntu Server template](build/03-template-ubuntu.md)
+6. [Windows 11 template](build/04-template-windows11.md)
 
 ## Stack
 
@@ -102,7 +103,7 @@ Servers and workstations are linked clones of prepared templates, so each new ma
 | Template | OS | Used for |
 |---|---|---|
 | TPL-UBUNTU-2404 | Ubuntu Server 24.04.5 LTS | APP-01, DMZ-01, WAZUH-01, SOC-01 |
-| TPL-WIN11 | Windows 11 Enterprise | WIN-EMP-01, WIN-EMP-02, ANALYST-01 |
+| TPL-WIN11 | Windows 11 Enterprise Evaluation | WIN-EMP-01, WIN-EMP-02, ANALYST-01 |
 
 ## Firewall policy
 
@@ -159,5 +160,6 @@ On 16 GB, attacks and investigations run as two phases: the target and Wazuh run
     ├── 01-fw-01-opnsense.md
     ├── 02-mgmt-01.md
     ├── 03-template-ubuntu.md
+    ├── 04-template-windows11.md
     └── images/                    screenshots, one folder per guide
 ```
