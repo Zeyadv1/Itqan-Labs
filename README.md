@@ -36,7 +36,8 @@ Itqan (`corp.itqan.test`) is a fictional company with segmented networks, an Act
 | FW-01 - firewall policy | Planned (applied as machines are added) |
 | Ubuntu Server template | Done |
 | Windows 11 template | Done |
-| Active Directory and employee workstations | Planned |
+| DC-01 - domain controller (AD DS, DNS, company structure) | Done |
+| Employee workstations joined to the domain | Planned |
 | SOC stack (Wazuh, DFIR-IRIS, analyst workstation) | Planned |
 | DMZ and internal services | Planned |
 | Attacker and malware lab | Planned |
@@ -52,6 +53,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 4. [FW-01 - OPNsense, part 2 (web GUI)](build/01-fw-01-opnsense.md#part-2---web-gui)
 5. [Ubuntu Server template](build/03-template-ubuntu.md)
 6. [Windows 11 template](build/04-template-windows11.md)
+7. [DC-01 - domain controller](build/05-dc-01.md)
 
 ## Stack
 
@@ -84,7 +86,7 @@ Follow them in order. Each guide covers the purpose of the machine, exact settin
 |---|---|---|---|---|
 | FW-01 | OPNsense 26.7 | All | .1 on each network | Firewall, routing, IDS |
 | MGMT-01 | Xubuntu 26.10 | Management | 10.77.10.10 | Admin workstation |
-| DC-01 | Windows Server 2022 | Servers | 10.77.30.10 | AD DS, DNS, AD CS, file share |
+| DC-01 | Windows Server 2022 Standard | Servers | 10.77.30.10 | AD DS, DNS, AD CS, file share |
 | APP-01 | Ubuntu Server | Servers | 10.77.30.20 | Internal app, MySQL |
 | WIN-EMP-01 | Windows 11 | Users | 10.77.20.21 | Employee workstation |
 | WIN-EMP-02 | Windows 11 | Users | 10.77.20.22 | Employee workstation |
@@ -161,5 +163,6 @@ On 16 GB, attacks and investigations run as two phases: the target and Wazuh run
     ├── 02-mgmt-01.md
     ├── 03-template-ubuntu.md
     ├── 04-template-windows11.md
+    ├── 05-dc-01.md
     └── images/                    screenshots, one folder per guide
 ```
