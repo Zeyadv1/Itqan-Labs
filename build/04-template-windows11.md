@@ -158,7 +158,7 @@ VMware Tools adds the VMware drivers for display, network and disk (Windows runs
 
 1. VM settings > Network Adapter: check **Connected** (NAT).
 2. **Settings > Time & language > Date & time**: time zone **(UTC+03:00) Kuwait, Riyadh**, then **Sync now**.
-3. **Settings > Windows Update**: install everything, restart, and check again until it says **You're up to date**.
+3. **Settings > Windows Update**: install everything, restart, and check again until it says **You're up to date** with no restart pending. A half-finished update is what blocked Sysprep in this build (see [Troubleshooting](#troubleshooting-sysprep)).
 
 Updating the template once means every clone starts patched, instead of each one spending an hour on updates after it is created.
 
@@ -185,7 +185,7 @@ Check the status in PowerShell (as administrator):
 manage-bde -status C:
 ```
 
-In this build the disk was already encrypted (`Used Space Only Encrypted`, `Protection Off`). `Protection Off` only means the protection is suspended: the data is still encrypted. Decrypt it and wait until it shows **Fully Decrypted** and **0.0%**:
+If it shows anything other than **Fully Decrypted**, decrypt it and wait until it shows **Fully Decrypted** and **0.0%**:
 
 ```powershell
 manage-bde -off C:
@@ -198,14 +198,6 @@ Then stop Windows from encrypting the template and every clone automatically:
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\BitLocker" /v PreventDeviceEncryption /t REG_DWORD /d 1 /f
 ```
 
-![BitLocker encrypted](images/04-tpl-win11/32-bitlocker-encrypted.png)
-![Fully decrypted](images/04-tpl-win11/33-bitlocker-decrypting.png)
-
-<details>
-<summary>Screenshot: PreventDeviceEncryption</summary>
-
-![Registry](images/04-tpl-win11/34-prevent-device-encryption.png)
-</details>
 
 ---
 
@@ -226,8 +218,6 @@ DISM /Online /Get-ReservedStorageState
 ```
 
 The last command must show **Reserved storage is disabled**.
-
-![Reserved storage disabled](images/04-tpl-win11/38-reserved-storage-disabled.png)
 
 ---
 
@@ -274,38 +264,81 @@ With the VM powered off:
 
 ---
 
-## Troubleshooting
+## Troubleshooting: Sysprep
 
-| Problem | Cause | Fix |
-|---|---|---|
-| VM lands in the UEFI Boot Manager | The "Press any key to boot from CD" prompt timed out | Pick the SATA CDROM entry and press a key immediately |
-| Setup asks "It looks like you started an upgrade…" after the first restart | The VM booted from the ISO again instead of the disk | Disconnect the ISO, then click **Yes** to continue |
-| "Windows License is expired" on the desktop | The evaluation hasn't activated online yet | Connect the network, it changes to valid for 90 days |
-| Sysprep: "was not able to validate your Windows installation" | BitLocker is encrypting the disk | `manage-bde -off C:`, wait for Fully Decrypted, set `PreventDeviceEncryption` |
-| Sysprep log: "Audit mode cannot be turned on if reserved storage is in use" | Reserved storage is held by an update operation | Registry changes, restart, then disable it with DISM |
+Sysprep failed twice in this build, for two different reasons. Both are common on Windows 11 templates.
 
-How to find the reason when Sysprep fails:
+### Problem 1: "Sysprep was not able to validate your Windows installation"
+
+The first run stopped with a validation error.
+
+![Sysprep validation error](images/04-tpl-win11/35-sysprep-validate-error.png)
+
+**Cause:** the disk was encrypted with BitLocker. Windows 11 had turned on device encryption by itself because the VM has a TPM. `manage-bde` showed `Used Space Only Encrypted` at 100%. `Protection Off` looked harmless, but it only means the protection is suspended: the data was still encrypted, and Sysprep doesn't run on an encrypted disk.
+
+![BitLocker encrypted](images/04-tpl-win11/32-bitlocker-encrypted.png)
+
+**Fix:**
+
+1. Decrypted the disk and waited for **Fully Decrypted**, 0.0%:
+
+   ```powershell
+   manage-bde -off C:
+   manage-bde -status C:
+   ```
+
+   ![Decryption progress and result](images/04-tpl-win11/33-bitlocker-decrypting.png)
+
+2. Stopped Windows from encrypting the template and its clones again:
+
+   ```powershell
+   reg add "HKLM\SYSTEM\CurrentControlSet\Control\BitLocker" /v PreventDeviceEncryption /t REG_DWORD /d 1 /f
+   ```
+
+   ![PreventDeviceEncryption](images/04-tpl-win11/34-prevent-device-encryption.png)
+
+### Problem 2: Sysprep still failed, reserved storage in use
+
+With BitLocker off, Sysprep showed the same validation error again. This time the reason was in its log:
 
 ```powershell
 Select-String -Path C:\Windows\System32\Sysprep\Panther\setupact.log -Pattern "Error" | Select-Object -Last 10
 ```
 
-<details>
-<summary>Screenshots: the errors</summary>
+The key line:
 
-Evaluation shown as expired before going online:
-
-![License expired](images/04-tpl-win11/28-license-expired-offline.png)
-
-Sysprep validation error:
-
-![Sysprep error](images/04-tpl-win11/35-sysprep-validate-error.png)
-
-Sysprep log pointing to reserved storage:
+```
+Audit mode cannot be turned on if reserved storage is in use.
+An update or servicing operation may be using reserved storage.
+```
 
 ![Sysprep log](images/04-tpl-win11/36-sysprep-log-reserved-storage.png)
 
-Reserve manager registry changes:
+**Cause:** an update wasn't fully finished. Windows keeps about 7 GB of reserved storage for updates, and while an update operation is pending it holds that space. Sysprep refuses to run until it is released.
 
-![Registry](images/04-tpl-win11/37-reserve-manager-registry.png)
-</details>
+**Fix:**
+
+1. Made sure Windows Update was completely done: restarted and checked again until **You're up to date** with no restart pending.
+2. Running `DISM /Online /Set-ReservedStorageState /State:Disabled` directly failed with error `0x800f0978` (operation not supported while reserved storage is in use), so the reserve manager was reset in the registry first:
+
+   ```powershell
+   reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager" /v ShippedWithReserves /t REG_DWORD /d 0 /f
+   reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager" /v ActiveScenario /t REG_DWORD /d 0 /f
+   ```
+
+   ![Reserve manager registry](images/04-tpl-win11/37-reserve-manager-registry.png)
+
+3. Ran the DISM command again. This time it succeeded, and the state changed to **disabled**:
+
+   ```powershell
+   DISM /Online /Set-ReservedStorageState /State:Disabled
+   DISM /Online /Get-ReservedStorageState
+   ```
+
+   ![Reserved storage disabled](images/04-tpl-win11/38-reserved-storage-disabled.png)
+
+4. Ran Sysprep again. It completed and shut the VM down.
+
+### Lesson
+
+Before running Sysprep on a Windows 11 template, check three things: Windows Update shows no pending restart, `manage-bde -status C:` shows **Fully Decrypted**, and `DISM /Online /Get-ReservedStorageState` shows **disabled**. If Sysprep still fails, the reason is always in `setupact.log`.
